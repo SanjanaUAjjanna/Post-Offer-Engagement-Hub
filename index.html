@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>OfferHub — Powered by Okta</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.2.0/dist/tabler-icons.min.css"/>
+<style>
+/* ── OKTA BRAND FONTS (self-hosted) ── */
+/* Season Mix — headings & display */
+@font-face{font-family:'Season Mix';src:url('assets/fonts/SeasonMix-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Season Mix';src:url('assets/fonts/SeasonMix-SemiBold.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
+/* Aeonik — body, UI, buttons, labels */
+@font-face{font-family:'Aeonik';src:url('assets/fonts/Aeonik-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:'Aeonik';src:url('assets/fonts/Aeonik-Medium.woff2') format('woff2');font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:'Aeonik';src:url('assets/fonts/Aeonik-Bold.woff2') format('woff2');font-weight:700;font-style:normal;font-display:swap}
+
+/* ── OKTA DESIGN TOKENS ── */
+:root{
+  /* Core palette — Okta brand */
+  --okta-blue:       #0131FF;   /* Blue 300 — primary actions, focus, active */
+  --okta-blue-light: #e6ebff;   /* Blue tint — hover fills, selected bg */
+  --okta-blue-mid:   #0026cc;   /* Blue dark — pressed, deep CTAs */
+  --okta-navy:       #00033E;   /* Navy 500 — deep surfaces, footer, nav */
+  --okta-navy-mid:   #00044f;   /* Navy mid — sidebar bg */
+  --okta-black:      #000000;   /* Main text, high-contrast marks */
+  --okta-white:      #FFFFFF;   /* Cards, inverted text */
+  --okta-neutral:    #ECE8E4;   /* Neutral 200 — quiet surfaces, borders */
+  --okta-purple:     #9921FE;   /* Purple 300 — secondary brand accent */
+  --okta-purple-bg:  #f3e6ff;   /* Purple tint */
+  --okta-orange:     #FF6217;   /* Orange 300 — high-energy accent, warnings */
+  --okta-orange-bg:  #fff0e9;   /* Orange tint */
+
+  /* Semantic aliases */
+  --ink:           var(--okta-black);
+  --ink2:          #1a1a2e;
+  --ink3:          #5a5a7a;
+  --ink4:          #9898b8;
+  --paper:         #f8f8fc;
+  --paper2:        var(--okta-neutral);
+  --paper3:        #dedad6;
+  --border:        #d8d4f0;
+  --border2:       #b8b4e0;
+  --accent:        var(--okta-blue);
+  --accent-light:  var(--okta-blue-light);
+  --accent-dark:   var(--okta-blue-mid);
+  --green:         #1a7a45;
+  --green-bg:      #e6f5ed;
+  --blue:          var(--okta-blue);
+  --blue-bg:       var(--okta-blue-light);
+  --amber:         #c25a00;
+  --amber-bg:      var(--okta-orange-bg);
+  --red:           #cc1f1f;
+  --red-bg:        #fde8e8;
+  --purple:        var(--okta-purple);
+  --purple-bg:     var(--okta-purple-bg);
+
+  --r4:4px;--r8:8px;--r12:12px;--r16:16px;--r24:24px;--r999:999px;
+  --shadow-sm:0 1px 3px rgba(0,3,62,.08),0 1px 2px rgba(0,3,62,.05);
+  --shadow:0 4px 16px rgba(0,3,62,.1),0 2px 6px rgba(0,3,62,.06);
+  --shadow-lg:0 16px 48px rgba(0,3,62,.14),0 4px 16px rgba(0,3,62,.08);
+  --transition:all .18s cubic-bezier(.4,0,.2,1);
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+/* Aeonik for UI, Season Mix falls back to system serif if fonts unavailable */
+body{font-family:'Aeonik','Inter','Segoe UI',sans-serif;font-size:13.5px;background:var(--paper);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.ph h2,.modal-title,.login-headline,.login-wordmark,.nav-wordmark,.stat-val,.hrd-stat-val{font-family:'Season Mix','Georgia',serif}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+@keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+.anim-fade-up{animation:fadeUp .32s cubic-bezier(.4,0,.2,1) both}
+.anim-fade-up-1{animation:fadeUp .32s .06s cubic-bezier(.4,0,.2,1) both}
+.anim-fade-up-2{animation:fadeUp .32s .12s cubic-bezier(.4,0,.2,1) both}
+.anim-fade-up-3{animation:fadeUp .32s .18s cubic-bezier(.4,0,.2,1) both}
+
+/* ── LOGIN ── */
+.login-screen{display:flex;min-height:100vh;align-items:center;justify-content:center;background:var(--okta-navy);position:relative;overflow:hidden}
+.login-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 80% 20%,rgba(153,33,254,.18) 0%,transparent 60%),radial-gradient(ellipse 50% 40% at 10% 80%,rgba(1,49,255,.22) 0%,transparent 55%),radial-gradient(ellipse 40% 30% at 50% 100%,rgba(255,98,23,.1) 0%,transparent 50%);pointer-events:none}
+.login-box{position:relative;z-index:1;width:420px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:2.5rem 2rem;backdrop-filter:blur(20px);animation:fadeUp .4s cubic-bezier(.4,0,.2,1) both}
+.login-logo-wrap{display:flex;align-items:center;gap:10px;margin-bottom:2rem}
+.login-logomark{width:60px;height:60px;background:transparent;border-radius:0;display:flex;align-items:center;justify-content:center}
+.login-logomark i{font-size:20px;color:#fff}
+.login-wordmark{font-family:'Season Mix','Georgia',serif;font-size:26px;font-weight:400;letter-spacing:-.3px;color:#fff}
+.login-eyebrow{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:.5rem}
+.login-headline{font-family:'Season Mix','Georgia',serif;font-size:28px;font-weight:400;line-height:1.3;color:#fff;margin-bottom:.5rem}
+.login-sub{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:2rem;line-height:1.6}
+.lf{margin-bottom:14px}
+.lf label{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);display:block;margin-bottom:6px}
+.lf select,.lf input{width:100%;padding:11px 14px;border-radius:var(--r8);border:1.5px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);font-size:13.5px;font-family:'Aeonik','Inter',sans-serif;color:#fff;outline:none;transition:var(--transition)}.lf select option{background:var(--okta-navy);color:#fff}
+.lf select:focus,.lf input:focus{border-color:var(--okta-blue);box-shadow:0 0 0 3px rgba(1,49,255,.25)}.lf input::placeholder{color:rgba(255,255,255,.3)}
+.login-btn{width:100%;padding:12px;border-radius:var(--r8);background:var(--okta-blue);color:#fff;border:none;font-size:14px;font-weight:700;cursor:pointer;font-family:'Aeonik','Inter',sans-serif;transition:var(--transition);letter-spacing:.02em;margin-top:.5rem}
+.login-btn:hover{background:var(--okta-blue-mid);transform:translateY(-1px);box-shadow:0 8px 24px rgba(1,49,255,.4)}
+.login-btn:active{transform:translateY(0)}
+.login-hint{font-size:11px;color:rgba(255,255,255,.3);text-align:center;margin-top:1rem}
+
+/* ── APP SHELL ── */
+.app-shell{display:none}
+.app-shell.visible{display:block}
+
+/* ── TOPNAV ── */
+.topnav{background:var(--okta-navy);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;padding:0 1.5rem;height:56px;position:sticky;top:0;z-index:100;gap:0}
+.nav-brand{display:flex;align-items:center;gap:9px;margin-right:1.5rem;cursor:pointer;text-decoration:none;transition:var(--transition);padding:6px 8px;border-radius:var(--r8);margin-left:-8px}
+.nav-brand:hover{background:rgba(255,255,255,.08)}
+.nav-logomark{width:30px;height:30px;background:transparent;border-radius:0;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:var(--transition)}
+.nav-brand:hover .nav-logomark{opacity:.85}
+.nav-logomark i{font-size:16px;color:#fff}
+.nav-wordmark{font-family:'Season Mix','Georgia',serif;font-size:19px;font-weight:400;letter-spacing:-.2px;color:#fff}
+.nav-links{display:flex;align-items:center;gap:2px;flex:1}
+.nav-dd-wrap{position:relative}
+.nav-btn{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:var(--r8);cursor:pointer;font-size:13px;font-weight:500;color:rgba(255,255,255,.75);background:transparent;border:none;font-family:'Aeonik','Inter',sans-serif;transition:var(--transition);white-space:nowrap}
+.nav-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.nav-btn.active{background:rgba(1,49,255,.35);color:#fff;font-weight:600}
+.nav-btn i.ti{font-size:15px}
+.nav-btn .arr{font-size:11px;transition:transform .18s;color:rgba(255,255,255,.35)}
+.nav-btn.dd-open .arr{transform:rotate(180deg)}
+.nav-pill{background:var(--okta-orange);color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:var(--r999);letter-spacing:.02em}
+
+/* ── DROPDOWN ── */
+.dropdown{position:absolute;top:calc(100% + 8px);left:0;background:#fff;border:1px solid var(--border);border-radius:var(--r12);box-shadow:var(--shadow-lg);min-width:230px;z-index:300;padding:6px;display:none;animation:popIn .18s cubic-bezier(.4,0,.2,1) both}
+.dropdown.open{display:block}
+.dd-item{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:var(--r8);cursor:pointer;transition:var(--transition)}
+.dd-item:hover{background:var(--paper2)}
+.dd-icon{width:30px;height:30px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;background:var(--paper2);color:var(--ink2);transition:var(--transition)}
+.dd-item:hover .dd-icon{background:var(--okta-blue-light);color:var(--okta-blue)}
+.dd-text strong{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:1px}
+.dd-text span{font-size:11px;color:var(--ink3)}
+.dd-sep{height:1px;background:var(--border);margin:5px 0}
+
+/* ── NAV RIGHT ── */
+.nav-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.hr-pill{display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:var(--r999);background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);cursor:default;font-size:12px;font-weight:500;color:#fff}
+.hr-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.logout-btn{display:flex;align-items:center;gap:5px;padding:6px 10px;border-radius:var(--r8);font-size:12px;font-weight:500;color:rgba(255,255,255,.6);cursor:pointer;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);font-family:'Aeonik','Inter',sans-serif;transition:var(--transition)}
+.logout-btn:hover{background:rgba(204,31,31,.2);color:#ff8080;border-color:rgba(204,31,31,.4)}
+
+/* ── FILTER BAR ── */
+.filter-bar{background:rgba(0,3,62,.97);backdrop-filter:blur(8px);border-bottom:1px solid rgba(255,255,255,.08);padding:.65rem 1.5rem;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:56px;z-index:90}
+.fl{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.35);white-space:nowrap}
+.fsel{padding:6px 12px;border-radius:var(--r999);border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);font-size:12px;font-family:'Aeonik','Inter',sans-serif;color:rgba(255,255,255,.85);outline:none;cursor:pointer;transition:var(--transition);font-weight:500}.fsel option{background:var(--okta-navy);color:#fff}
+.fsel:focus{border-color:var(--okta-blue);box-shadow:0 0 0 3px rgba(1,49,255,.25)}
+.fdivider{width:1px;height:18px;background:var(--border);flex-shrink:0}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:var(--r999);font-size:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.07);cursor:pointer;color:rgba(255,255,255,.6);font-family:'Aeonik','Inter',sans-serif;font-weight:500;transition:var(--transition);white-space:nowrap}
+.chip:hover{border-color:rgba(255,255,255,.4);color:#fff}
+.chip.active{background:var(--okta-blue);border-color:var(--okta-blue);color:#fff}
+.chip .cdot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.clear-btn{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:rgba(255,255,255,.35);cursor:pointer;padding:5px 10px;border-radius:var(--r8);border:1px solid transparent;background:transparent;font-family:'Aeonik','Inter',sans-serif;transition:var(--transition)}
+.clear-btn:hover{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.2)}
+
+/* ── MAIN ── */
+.main{padding:1.75rem;max-width:1280px;margin:0 auto}
+.section{display:none}
+.section.active{display:block}
+
+/* ── PAGE HEADER ── */
+.ph{margin-bottom:1.5rem}
+.ph-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ph h2{font-family:'Season Mix','Georgia',serif;font-size:24px;font-weight:300;letter-spacing:-.3px;color:var(--ink)}
+.ph p{font-size:13px;color:var(--ink3);margin-top:4px}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:var(--r8);border:1px solid var(--border);background:#fff;font-size:13px;font-weight:500;cursor:pointer;color:var(--ink);font-family:'Aeonik','Inter',sans-serif;transition:var(--transition);white-space:nowrap;box-shadow:var(--shadow-sm)}
+.btn:hover{background:var(--paper2);border-color:var(--border2);box-shadow:var(--shadow)}
+.btn:active{transform:translateY(1px);box-shadow:var(--shadow-sm)}
+.btn-primary{background:var(--okta-blue);color:#fff;border-color:var(--okta-blue);box-shadow:var(--shadow-sm)}
+.btn-primary:hover{background:var(--okta-blue-mid);border-color:var(--okta-blue-mid);box-shadow:0 4px 16px rgba(1,49,255,.3)}
+.btn-accent{background:var(--accent);color:#fff;border-color:var(--accent)}
+.btn-accent:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn-danger{background:var(--red-bg);color:var(--red);border-color:#f5c6c2}
+.btn-danger:hover{background:#fad7d4;border-color:var(--red)}
+.btn-sm{padding:5px 11px;font-size:12px}
+.btn-icon{padding:6px;border-radius:var(--r8);width:32px;height:32px;justify-content:center}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:var(--r999);white-space:nowrap;letter-spacing:.01em}
+.b-accepted{background:var(--green-bg);color:var(--green)}
+.b-pending{background:var(--amber-bg);color:var(--amber)}
+.b-bgcheck{background:var(--blue-bg);color:var(--blue)}
+.b-joining{background:var(--purple-bg);color:var(--purple)}
+.b-scheduled{background:var(--amber-bg);color:var(--amber)}
+.b-sent{background:var(--green-bg);color:var(--green)}
+.b-draft{background:var(--paper2);color:var(--ink3);border:1px solid var(--border)}
+.b-active{background:var(--green-bg);color:var(--green)}
+.b-paused{background:var(--amber-bg);color:var(--amber)}
+
+/* ── STAT CARDS ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:1.5rem}
+.stat-card{background:#fff;border:1px solid var(--border);border-radius:var(--r12);padding:16px 18px;box-shadow:var(--shadow-sm);transition:var(--transition)}
+.stat-card:hover{box-shadow:var(--shadow);border-color:var(--border2)}
+.stat-lbl{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);margin-bottom:6px}
+.stat-val{font-family:'Season Mix','Georgia',serif;font-size:28px;font-weight:300;line-height:1;color:var(--ink);letter-spacing:-.5px}
+.stat-sub{font-size:11px;color:var(--ink4);margin-top:5px;display:flex;align-items:center;gap:3px}
+.stat-up{color:var(--green);font-weight:600}
+.stat-dn{color:var(--red);font-weight:600}
+
+/* ── CANDIDATE CARDS ── */
+.cand-grid{display:flex;flex-direction:column;gap:8px}
+.c-card{background:#fff;border:1px solid var(--border);border-radius:var(--r12);overflow:hidden;box-shadow:var(--shadow-sm);transition:var(--transition)}
+.c-card:hover{box-shadow:var(--shadow);border-color:var(--border2)}
+.c-hdr{display:grid;grid-template-columns:42px 1fr auto auto auto auto;align-items:center;gap:12px;padding:14px 18px;cursor:pointer;transition:var(--transition)}
+.c-hdr:hover{background:var(--paper2)}
+.c-body{border-top:1px solid var(--border);padding:16px 18px;background:var(--paper);display:none;animation:fadeIn .18s ease both}
+.c-body.open{display:block}
+.avatar{width:42px;height:42px;border-radius:var(--r999);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0;letter-spacing:.02em}
+.cname{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.crole{font-size:12px;color:var(--ink3)}
+.cdate{font-size:12px;color:var(--ink3);white-space:nowrap}
+.chr-tag{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:var(--r999)}
+.sched-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:500;padding:3px 9px;border-radius:var(--r999);white-space:nowrap}
+
+/* ── STAGE TIMELINE ── */
+.stage-timeline{display:flex;flex-direction:column;gap:6px}
+.stage-row{display:grid;grid-template-columns:28px 1fr auto auto auto;align-items:center;gap:12px;padding:10px 14px;border:1px solid var(--border);border-radius:var(--r8);background:#fff;transition:var(--transition)}
+.stage-row:hover{border-color:var(--border2)}
+.stage-row.active-stage{border-color:var(--okta-blue);background:var(--okta-blue-light)}
+.stage-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:12px;font-weight:700;background:var(--paper3);color:var(--ink3)}
+.stage-icon.done{background:var(--green-bg);color:var(--green)}
+.stage-icon.sched{background:var(--amber-bg);color:var(--amber)}
+.sname{font-size:12px;font-weight:600;color:var(--ink)}
+.ssub{font-size:11px;color:var(--ink3)}
+.sched-inputs{display:flex;gap:6px;align-items:center}
+.sched-inputs input{padding:5px 9px;border-radius:var(--r8);border:1px solid var(--border);font-size:11px;font-family:'Aeonik','Inter',sans-serif;color:var(--ink);outline:none;background:#fff;transition:var(--transition)}
+.sched-inputs input:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,14,12,.06)}
+
+/* ── MONTH TABS ── */
+.month-tabs{display:flex;gap:6px;margin-bottom:1.25rem;overflow-x:auto;padding-bottom:2px}
+.month-tab{padding:7px 18px;border-radius:var(--r999);font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;border:1px solid var(--border);background:#fff;color:var(--ink3);transition:var(--transition);font-family:'Aeonik','Inter',sans-serif}
+.month-tab:hover{border-color:var(--ink2);color:var(--ink)}
+.month-tab.active{background:var(--okta-blue);border-color:var(--okta-blue);color:#fff;box-shadow:0 2px 8px rgba(1,49,255,.25)}
+.month-tab .mc{font-size:10px;font-weight:700;margin-left:5px;opacity:.7}
+
+/* ── QUEUE ── */
+.queue-list{display:flex;flex-direction:column;gap:8px}
+.qi{display:grid;grid-template-columns:40px 1fr auto auto auto;align-items:center;gap:14px;padding:12px 18px;background:#fff;border:1px solid var(--border);border-radius:var(--r12);box-shadow:var(--shadow-sm);transition:var(--transition)}
+.qi:hover{box-shadow:var(--shadow);border-color:var(--border2)}
+.qi-icon{width:38px;height:38px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.qi-sched{background:var(--amber-bg);color:var(--amber)}
+.qi-sent{background:var(--green-bg);color:var(--green)}
+.qi-name{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:2px}
+.qi-meta{font-size:11px;color:var(--ink3)}
+.qi-when{text-align:right;white-space:nowrap}
+.qi-when strong{display:block;font-size:13px;font-weight:600;color:var(--ink)}
+.qi-when span{font-size:11px;color:var(--ink3)}
+
+/* ── ANALYTICS ── */
+.analytics-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.chart-card{background:#fff;border:1px solid var(--border);border-radius:var(--r12);padding:18px;box-shadow:var(--shadow-sm)}
+.chart-title{font-size:13px;font-weight:600;color:var(--ink);margin-bottom:4px}
+.chart-sub{font-size:11px;color:var(--ink3);margin-bottom:14px}
+.full-chart-card{background:#fff;border:1px solid var(--border);border-radius:var(--r12);padding:18px;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.bar-label{font-size:11px;color:var(--ink2);flex-shrink:0;width:90px;text-align:right;font-weight:500}
+.bar-bg{flex:1;height:6px;background:var(--paper3);border-radius:var(--r999);overflow:hidden}
+.bar-fill{height:100%;border-radius:var(--r999);transition:width .4s cubic-bezier(.4,0,.2,1)}
+.bar-count{font-size:12px;color:var(--ink2);font-weight:600;width:24px;text-align:right}
+.mom-bars{display:flex;align-items:flex-end;gap:8px;height:100px;margin-top:10px}
+.mom-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mom-bar{width:100%;border-radius:4px 4px 0 0;min-height:4px;transition:height .4s cubic-bezier(.4,0,.2,1);cursor:pointer;position:relative}
+.mom-bar:hover{opacity:.85;filter:brightness(1.1)}
+.mom-bar::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 5px);left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;font-size:10px;font-weight:600;padding:3px 7px;border-radius:var(--r4);white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.mom-bar:hover::after{opacity:1}
+.mom-lbl{font-size:10px;color:var(--ink3);font-weight:500;white-space:nowrap}
+.mom-val{font-size:10px;font-weight:700;color:var(--ink2)}
+
+/* ── TEMPLATES ── */
+.tpl-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:1.25rem}
+.tpl-card{padding:12px 14px;border:1px solid var(--border);border-radius:var(--r12);cursor:pointer;background:#fff;transition:var(--transition);box-shadow:var(--shadow-sm)}
+.tpl-card:hover{border-color:var(--ink2);box-shadow:var(--shadow)}
+.tpl-card.sel{border-color:var(--okta-blue);background:var(--okta-blue-light);box-shadow:0 0 0 3px rgba(1,49,255,.12)}
+.tpl-num{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--okta-blue);margin-bottom:4px}
+.tpl-name{font-size:12px;font-weight:600;color:var(--ink)}
+.tpl-desc{font-size:11px;color:var(--ink3);margin-top:2px}
+.editor-wrap{background:#fff;border:1px solid var(--border);border-radius:var(--r12);overflow:hidden;box-shadow:var(--shadow-sm)}
+.toolbar{display:flex;gap:5px;flex-wrap:wrap;padding:10px 14px;background:var(--paper2);border-bottom:1px solid var(--border)}
+.toolbar-label{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);align-self:center;margin-right:4px}
+.tag-btn{font-size:10px;font-weight:600;padding:3px 9px;border-radius:var(--r999);background:#fff;color:var(--ink2);cursor:pointer;border:1px solid var(--border);font-family:'Aeonik','Inter',sans-serif;transition:var(--transition)}
+.tag-btn:hover{background:var(--accent-light);color:var(--accent);border-color:var(--accent)}
+#tpl-subject{width:100%;padding:11px 16px;border:none;border-bottom:1px solid var(--border);font-size:13.5px;font-family:'Aeonik','Inter',sans-serif;background:#fff;color:var(--ink);outline:none;font-weight:500}
+#tpl-body{width:100%;padding:14px 16px;border:none;font-size:13.5px;font-family:'Aeonik','Inter',sans-serif;min-height:180px;resize:vertical;background:#fff;color:var(--ink);outline:none;line-height:1.7}
+
+/* ── AUTOMATIONS ── */
+.auto-rule{background:#fff;border:1px solid var(--border);border-radius:var(--r12);margin-bottom:8px;box-shadow:var(--shadow-sm);overflow:hidden;transition:var(--transition)}
+.auto-rule:hover{box-shadow:var(--shadow)}
+.auto-hdr{display:grid;grid-template-columns:38px 1fr auto auto;align-items:center;gap:12px;padding:14px 18px}
+.auto-icon{width:36px;height:36px;border-radius:var(--r8);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.auto-name{font-size:13px;font-weight:600;color:var(--ink)}
+.auto-desc{font-size:11px;color:var(--ink3);margin-top:2px}
+.toggle{width:38px;height:22px;border-radius:var(--r999);background:var(--paper3);cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;border:none;outline:none}
+.toggle.on{background:var(--okta-blue)}
+.toggle::after{content:'';position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.toggle.on::after{transform:translateX(16px)}
+
+/* ── GMAIL ── */
+.gmail-row{display:flex;align-items:center;gap:12px;padding:12px 18px;background:#fff;border:1px solid var(--border);border-radius:var(--r12);margin-bottom:8px;box-shadow:var(--shadow-sm);transition:var(--transition)}
+.gmail-row:hover{box-shadow:var(--shadow);border-color:var(--border2)}
+.gunread{width:8px;height:8px;border-radius:50%;background:var(--accent);flex-shrink:0}
+.gavatar{width:36px;height:36px;border-radius:50%;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--blue);flex-shrink:0}
+.gmeta{flex:1;min-width:0}
+.gfrom{font-size:13px;font-weight:600;color:var(--ink)}
+.gpreview{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.gtime{font-size:11px;color:var(--ink4);white-space:nowrap}
+
+/* ── HR DIRECTORY ── */
+.hr-dir-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.hr-dir-card{background:#fff;border:1px solid var(--border);border-radius:var(--r12);padding:18px;box-shadow:var(--shadow-sm);transition:var(--transition)}
+.hr-dir-card:hover{box-shadow:var(--shadow);border-color:var(--border2)}
+.hrd-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hrd-av{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.hrd-name{font-size:13px;font-weight:600;color:var(--ink)}
+.hrd-role{font-size:11px;color:var(--ink3);margin-top:2px}
+.hrd-stats{display:flex;gap:0;margin-bottom:14px;border:1px solid var(--border);border-radius:var(--r8);overflow:hidden}
+.hrd-stat{flex:1;text-align:center;padding:8px 4px}
+.hrd-stat:not(:last-child){border-right:1px solid var(--border)}
+.hrd-stat-val{font-family:'Season Mix','Georgia',serif;font-size:18px;font-weight:300;color:var(--ink)}
+.hrd-stat-lbl{font-size:10px;color:var(--ink3);font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-top:2px}
+
+/* ── TABLE ── */
+.data-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.data-table th{padding:10px 14px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);border-bottom:1px solid var(--border);background:var(--paper2)}
+.data-table td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--ink2)}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:var(--paper2)}
+.up{color:var(--green);font-weight:700}
+.dn{color:var(--red);font-weight:700}
+
+/* ── INFO NOTE ── */
+.info-note{display:flex;align-items:center;gap:8px;padding:10px 14px;background:var(--paper2);border-radius:var(--r8);border:1px solid var(--border);font-size:12px;color:var(--ink3);margin-top:12px}
+.info-note i{color:var(--ink4);font-size:15px;flex-shrink:0}
+
+/* ── MODAL ── */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(15,14,12,.5);z-index:400;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:var(--r16);padding:0;width:460px;max-width:95vw;border:1px solid var(--border);max-height:90vh;overflow:auto;box-shadow:var(--shadow-lg);animation:popIn .22s cubic-bezier(.4,0,.2,1) both}
+.modal-header{padding:20px 24px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-family:'Season Mix','Georgia',serif;font-size:20px;font-weight:300;letter-spacing:-.2px;color:var(--ink)}
+.modal-close{width:30px;height:30px;border-radius:var(--r8);border:1px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-family:'Aeonik','Inter',sans-serif;transition:var(--transition)}
+.modal-close:hover{background:var(--paper2)}
+.modal-body{padding:20px 24px}
+.modal-footer{padding:16px 24px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:8px;justify-content:flex-end;background:var(--okta-navy);border-radius:0 0 var(--r16) var(--r16)}.modal-footer .btn:not(.btn-primary):not(.btn-danger){color:rgba(255,255,255,.7);border-color:rgba(255,255,255,.15);background:rgba(255,255,255,.07)}.modal-footer .btn:not(.btn-primary):not(.btn-danger):hover{background:rgba(255,255,255,.12);color:#fff}
+.mf{margin-bottom:14px}
+.mf label{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);display:block;margin-bottom:5px}
+.mf select,.mf input,.mf textarea{width:100%;padding:9px 12px;border-radius:var(--r8);border:1px solid var(--border);font-size:13px;font-family:'Aeonik','Inter',sans-serif;background:#fff;color:var(--ink);outline:none;transition:var(--transition)}
+.mf select:focus,.mf input:focus,.mf textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(15,14,12,.06)}
+.mf textarea{resize:vertical;min-height:60px;line-height:1.5}
+.mrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mhint{padding:10px 12px;background:rgba(153,33,254,.08);border-radius:var(--r8);border:1px solid rgba(153,33,254,.2);font-size:11px;color:var(--okta-purple);margin-bottom:.5rem;display:flex;gap:6px;align-items:flex-start;line-height:1.5}
+.mhint i{font-size:14px;flex-shrink:0;margin-top:1px}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:3rem 1rem}
+.empty i{font-size:36px;color:var(--ink4);margin-bottom:.75rem;display:block}
+.empty h3{font-family:'Season Mix','Georgia',serif;font-size:18px;font-weight:300;color:var(--ink2);margin-bottom:.3rem}
+.empty p{font-size:12px;color:var(--ink3)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--paper);padding:10px 20px;border-radius:var(--r999);font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:600;white-space:nowrap;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ── SECTION DIVIDER ── */
+.sdiv{height:1px;background:var(--border);margin:1.25rem 0}
+</style>
+</head>
+<body>
+
+<!-- ══ LOGIN ══ -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-bg"></div>
+  <div class="login-box">
+    <div class="login-logo-wrap">
+      <div class="login-logomark" style="width:60px;height:60px;display:flex;align-items:center;justify-content:center;color:#ffffff;flex-shrink:0"><svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 100 100" fill="currentColor">
+  <g transform="translate(50,50)">
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(0)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(15)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(30)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(45)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(60)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(75)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(90)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(105)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(120)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(135)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(150)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(165)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(180)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(195)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(210)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(225)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(240)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(255)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(270)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(285)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(300)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(315)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(330)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(345)"/>
+  </g>
+</svg></div>
+      <div>
+        <div class="login-wordmark" style="line-height:1">OfferHub</div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-top:3px;font-family:'Aeonik','Inter',sans-serif">Powered by Okta</div>
+      </div>
+    </div>
+    <div class="login-eyebrow">Post-Offer Engagement</div>
+    <div class="login-headline">Welcome back.<br>Let's keep candidates engaged.</div>
+    <div class="login-sub">Sign in to manage your post-offer pipeline, schedule emails, and track engagement across your team.</div>
+    <div class="lf">
+      <label>Sign in as</label>
+      <select id="login-hr">
+        <option value="">— Select your name —</option>
+        <option value="riya">Riya Mehta · Senior HR</option>
+        <option value="arjun">Arjun Nair · HR Business Partner</option>
+        <option value="divya">Divya Iyer · Talent Acquisition</option>
+        <option value="karan">Karan Shah · HR Manager</option>
+      </select>
+    </div>
+    <div class="lf">
+      <label>Password</label>
+      <input type="password" value="demo" placeholder="Enter your password"/>
+    </div>
+    <button class="login-btn" onclick="doLogin()">Sign in to OfferHub</button>
+    <div class="login-hint">Demo: select any name, password is preset</div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div class="app-shell" id="appShell">
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="nav-brand" onclick="location.reload()" title="OfferHub — click to refresh">
+      <div class="nav-logomark" style="width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:#ffffff;flex-shrink:0;background:transparent"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 100 100" fill="currentColor">
+  <g transform="translate(50,50)">
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(0)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(15)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(30)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(45)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(60)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(75)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(90)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(105)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(120)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(135)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(150)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(165)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(180)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(195)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(210)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(225)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(240)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(255)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(270)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(285)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(300)"/>
+    <rect x="-3.5" y="-47" width="7" height="17" rx="2" transform="rotate(315)"/>
+    <rect x="-4.5" y="-47" width="9" height="24" rx="2.5" transform="rotate(330)"/>
+    <rect x="-3.5" y="-47" width="7" height="15" rx="2" transform="rotate(345)"/>
+  </g>
+</svg></div>
+      <span>
+        <span class="nav-wordmark" style="display:block;line-height:1.1">OfferHub</span>
+        <span style="font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.35);font-family:'Aeonik','Inter',sans-serif">by Okta</span>
+      </span>
+    </div>
+
+    <div class="nav-links">
+      <!-- Candidates -->
+      <div class="nav-dd-wrap">
+        <button class="nav-btn active" id="nb-candidates" onclick="toggleDD('dd-cand','nb-candidates')">
+          <i class="ti ti-users"></i> Candidates <i class="ti ti-chevron-down arr"></i>
+        </button>
+        <div class="dropdown" id="dd-cand">
+          <div class="dd-item" onclick="showSec('candidates');closeAllDD()">
+            <div class="dd-icon"><i class="ti ti-layout-list"></i></div>
+            <div class="dd-text"><strong>All candidates</strong><span>View & manage pipeline</span></div>
+          </div>
+          <div class="dd-item" onclick="showSec('joining-month');closeAllDD()">
+            <div class="dd-icon"><i class="ti ti-calendar-month"></i></div>
+            <div class="dd-text"><strong>By joining month</strong><span>Filter by start date cohort</span></div>
+          </div>
+          <div class="dd-sep"></div>
+          <div class="dd-item" onclick="openModal('addCandModal');closeAllDD()">
+            <div class="dd-icon"><i class="ti ti-user-plus"></i></div>
+            <div class="dd-text"><strong>Add candidate</strong><span>New post-offer entry</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Schedule -->
+      <div class="nav-dd-wrap">
+        <button class="nav-btn" id="nb-schedule" onclick="toggleDD('dd-sched','nb-schedule')">
+          <i class="ti ti-calendar-clock"></i> Schedule <span class="nav-pill" id="sched-pill">7</span> <i class="ti ti-chevron-down arr"></i>
+        </button>
+        <div class="dropdown" id="dd-sched">
+          <div class="dd-item" onclick="showSec('schedule');closeAllDD()">
+            <div class="dd-icon"><i class="ti ti-calendar-time"></i></div>
+            <div class="dd-text"><strong>Email queue</strong><span>Upcoming & sent emails</span></div>
+          </div>
+          <div class="dd-item" onclick="openModal('schedModal');closeAllDD()">
+            <div class="dd-icon"><i class="ti ti-calendar-plus"></i></div>
+            <div class="dd-text"><strong>Schedule email</strong><span>Pick candidate, template & time</span></div>
+          </div>
+          <div class="dd-sep"></div>
+          <div class="dd-item" onclick="showSec('automations');closeAllDD()">
+            <div class="dd-icon"><i class="ti ti-settings-automation"></i></div>
+            <div class="dd-text"><strong>Automation rules</strong><span>Auto-trigger configuration</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Templates -->
+      <button class="nav-btn" id="nb-templates" onclick="showSec('templates');closeAllDD()">
+        <i class="ti ti-template"></i> Templates
+      </button>
+
+      <!-- Gmail -->
+      <div class="nav-dd-wrap">
+        <button class="nav-btn" id="nb-gmail" onclick="toggleDD('dd-gmail','nb-gmail')">
+          <i class="ti ti-mail"></i> Gmail <i class="ti ti-chevron-down arr"></i>
+        </button>
+        <div class="dropdown" id="dd-gmail">
+          <div class="dd-item" onclick="showSec('gmail');closeAllDD()">
+            <div class="dd-icon"><i class="ti ti-inbox"></i></div>
+            <div class="dd-text"><strong>My inbox</strong><span>Threads assigned to me</span></div>
+          </div>
+          <div class="dd-item" onclick="showSec('gmail');closeAllDD()">
+            <div class="dd-icon"><i class="ti ti-users"></i></div>
+            <div class="dd-text"><strong>Team inbox</strong><span>All HR candidate threads</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Analytics -->
+      <div class="nav-dd-wrap">
+        <button class="nav-btn" id="nb-analytics" onclick="toggleDD('dd-analytics','nb-analytics')">
+          <i class="ti ti-chart-bar"></i> Analytics <i class="ti ti-chevron-down arr"></i>
+        </button>
+        <div class="dropdown" id="dd-analytics">
+          <div class="dd-item" onclick="showSec('analytics');closeAllDD()">
+            <div class="dd-icon"><i class="ti ti-chart-bar"></i></div>
+            <div class="dd-text"><strong>Overview</strong><span>Team-wide engagement stats</span></div>
+          </div>
+          <div class="dd-item" onclick="showSec('analytics-mom');closeAllDD()">
+            <div class="dd-icon"><i class="ti ti-trending-up"></i></div>
+            <div class="dd-text"><strong>Month-on-month</strong><span>Joining & email trends</span></div>
+          </div>
+          <div class="dd-item" onclick="showSec('analytics-recruiter');closeAllDD()">
+            <div class="dd-icon"><i class="ti ti-user-check"></i></div>
+            <div class="dd-text"><strong>By recruiter</strong><span>HR-level performance</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HR Directory -->
+      <button class="nav-btn" id="nb-team" onclick="showSec('team');closeAllDD()">
+        <i class="ti ti-building-community"></i> HR Directory
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <div class="hr-pill">
+        <div class="hr-dot" id="hr-dot"></div>
+        <span id="hr-name-pill"></span>
+      </div>
+      <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout"></i> Sign out</button>
+    </div>
+  </nav>
+
+  <!-- FILTER BAR -->
+  <div class="filter-bar" id="fBar">
+    <span class="fl">Recruiter</span>
+    <select class="fsel" id="f-rec" onchange="applyFilters()">
+      <option value="all">All HRs</option>
+      <option value="riya">Riya Mehta</option>
+      <option value="arjun">Arjun Nair</option>
+      <option value="divya">Divya Iyer</option>
+      <option value="karan">Karan Shah</option>
+    </select>
+    <div class="fdivider"></div>
+    <span class="fl">Candidate</span>
+    <select class="fsel" id="f-cand" onchange="applyFilters()">
+      <option value="all">All candidates</option>
+    </select>
+    <div class="fdivider"></div>
+    <span class="fl">Joining month</span>
+    <select class="fsel" id="f-month" onchange="applyFilters()">
+      <option value="all">All months</option>
+      <option value="Jun 2025">Jun 2025</option>
+      <option value="Jul 2025">Jul 2025</option>
+      <option value="Aug 2025">Aug 2025</option>
+    </select>
+    <div class="fdivider"></div>
+    <span class="fl">Stage</span>
+    <button class="chip active" onclick="setStage('all',this)">All</button>
+    <button class="chip" onclick="setStage('accepted',this)"><span class="cdot" style="background:var(--green)"></span>Accepted</button>
+    <button class="chip" onclick="setStage('pending',this)"><span class="cdot" style="background:var(--amber)"></span>Awaiting</button>
+    <button class="chip" onclick="setStage('bgcheck',this)"><span class="cdot" style="background:var(--blue)"></span>BGV</button>
+    <button class="chip" onclick="setStage('joining',this)"><span class="cdot" style="background:var(--purple)"></span>Joining sent</button>
+    <button class="clear-btn" onclick="clearFilters()"><i class="ti ti-x" style="font-size:11px"></i> Clear filters</button>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ALL CANDIDATES -->
+    <div class="section active" id="sec-candidates">
+      <div class="ph">
+        <div class="ph-row">
+          <div>
+            <h2 id="ch">All Candidates</h2>
+            <p id="csub">Showing all candidates across team</p>
+          </div>
+          <button class="btn btn-primary" onclick="openModal('addCandModal')"><i class="ti ti-plus"></i> Add candidate</button>
+        </div>
+      </div>
+      <div class="cand-grid" id="cand-list"></div>
+    </div>
+
+    <!-- BY JOINING MONTH -->
+    <div class="section" id="sec-joining-month">
+      <div class="ph">
+        <div class="ph-row">
+          <div><h2>Candidates by Joining Month</h2><p>Select a month to see that cohort's engagement status</p></div>
+          <button class="btn btn-primary" onclick="openModal('addCandModal')"><i class="ti ti-plus"></i> Add candidate</button>
+        </div>
+      </div>
+      <div class="month-tabs" id="month-tabs"></div>
+      <div class="cand-grid" id="month-list"></div>
+    </div>
+
+    <!-- SCHEDULE QUEUE -->
+    <div class="section" id="sec-schedule">
+      <div class="ph">
+        <div class="ph-row">
+          <div><h2>Email Schedule Queue</h2><p>Upcoming and sent emails across all candidates</p></div>
+          <button class="btn btn-primary" onclick="openModal('schedModal')"><i class="ti ti-calendar-plus"></i> Schedule email</button>
+        </div>
+      </div>
+      <div class="queue-list" id="queue-list">
+        <div class="qi" data-hr="riya"><div class="qi-icon qi-sched"><i class="ti ti-calendar-time"></i></div><div><div class="qi-name">Ananya Rao — Stage 3: Background check</div><div class="qi-meta"><span style="font-weight:600;color:#7F77DD">Riya Mehta</span> · ananya.rao@email.com</div></div><div class="qi-when"><strong>May 14</strong><span>9:30 AM</span></div><span class="badge b-scheduled">Scheduled</span><button class="btn btn-sm" onclick="openReschedule('Ananya Rao','Stage 3')"><i class="ti ti-edit"></i> Edit</button></div>
+        <div class="qi" data-hr="arjun"><div class="qi-icon qi-sched"><i class="ti ti-calendar-time"></i></div><div><div class="qi-name">Sneha Kapoor — Stage 2: Document collection</div><div class="qi-meta"><span style="font-weight:600;color:#185FA5">Arjun Nair</span> · sneha.k@email.com</div></div><div class="qi-when"><strong>May 15</strong><span>9:00 AM</span></div><span class="badge b-scheduled">Scheduled</span><button class="btn btn-sm" onclick="openReschedule('Sneha Kapoor','Stage 2')"><i class="ti ti-edit"></i> Edit</button></div>
+        <div class="qi" data-hr="divya"><div class="qi-icon qi-sched"><i class="ti ti-calendar-time"></i></div><div><div class="qi-name">Mihir Joshi — Stage 3: Background check</div><div class="qi-meta"><span style="font-weight:600;color:#3B6D11">Divya Iyer</span> · mihir.j@email.com</div></div><div class="qi-when"><strong>May 20</strong><span>9:00 AM</span></div><span class="badge b-scheduled">Scheduled</span><button class="btn btn-sm" onclick="openReschedule('Mihir Joshi','Stage 3')"><i class="ti ti-edit"></i> Edit</button></div>
+        <div class="qi" data-hr="riya"><div class="qi-icon" style="background:var(--green-bg);color:var(--green);width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px"><i class="ti ti-circle-check"></i></div><div><div class="qi-name">Ananya Rao — Stage 2: Document collection</div><div class="qi-meta"><span style="font-weight:600;color:#7F77DD">Riya Mehta</span> · ananya.rao@email.com</div></div><div class="qi-when"><strong>May 10</strong><span>9:00 AM</span></div><span class="badge b-sent">Sent</span><button class="btn btn-sm"><i class="ti ti-eye"></i> View</button></div>
+      </div>
+    </div>
+
+    <!-- AUTOMATIONS -->
+    <div class="section" id="sec-automations">
+      <div class="ph">
+        <div class="ph-row">
+          <div><h2>Automation Rules</h2><p>Shared across team. Toggle rules on or off individually.</p></div>
+          <button class="btn btn-primary" onclick="openModal('autoModal')"><i class="ti ti-plus"></i> Add rule</button>
+        </div>
+      </div>
+      <div id="auto-list">
+        <div class="auto-rule"><div class="auto-hdr"><div class="auto-icon" style="background:var(--green-bg);color:var(--green)"><i class="ti ti-bolt"></i></div><div><div class="auto-name">Offer accepted → Stage 1 email</div><div class="auto-desc">Sends offer acceptance 1 hr after status set to Accepted</div></div><span class="badge b-active" id="a1b">Active</span><button class="toggle on" onclick="toggleAuto('a1b',this)"></button></div></div>
+        <div class="auto-rule"><div class="auto-hdr"><div class="auto-icon" style="background:var(--green-bg);color:var(--green)"><i class="ti ti-bolt"></i></div><div><div class="auto-name">5 days after acceptance → Stage 2 document reminder</div><div class="auto-desc">Sends doc collection request if no docs received in 5 working days</div></div><span class="badge b-active" id="a2b">Active</span><button class="toggle on" onclick="toggleAuto('a2b',this)"></button></div></div>
+        <div class="auto-rule"><div class="auto-hdr"><div class="auto-icon" style="background:var(--green-bg);color:var(--green)"><i class="ti ti-bolt"></i></div><div><div class="auto-name">Docs received → Stage 3: BGV initiation</div><div class="auto-desc">Sends BGV email 1 business day after documents are marked received</div></div><span class="badge b-active" id="a3b">Active</span><button class="toggle on" onclick="toggleAuto('a3b',this)"></button></div></div>
+        <div class="auto-rule"><div class="auto-hdr"><div class="auto-icon" style="background:var(--green-bg);color:var(--green)"><i class="ti ti-bolt"></i></div><div><div class="auto-name">BGV cleared → Stage 4: Joining details</div><div class="auto-desc">Sends joining details 2 weeks before joining date once BGV clears</div></div><span class="badge b-active" id="a4b">Active</span><button class="toggle on" onclick="toggleAuto('a4b',this)"></button></div></div>
+        <div class="auto-rule"><div class="auto-hdr"><div class="auto-icon" style="background:var(--amber-bg);color:var(--amber)"><i class="ti ti-bolt"></i></div><div><div class="auto-name">3 days before joining → Stage 5: Pre-joining check-in</div><div class="auto-desc">Warm check-in email sent exactly 3 days before joining date</div></div><span class="badge b-paused" id="a5b">Paused</span><button class="toggle" onclick="toggleAuto('a5b',this)"></button></div></div>
+        <div class="auto-rule"><div class="auto-hdr"><div class="auto-icon" style="background:var(--amber-bg);color:var(--amber)"><i class="ti ti-bolt"></i></div><div><div class="auto-name">No reply in 3 days → gentle follow-up</div><div class="auto-desc">Follow-up nudge if candidate hasn't replied to doc collection email</div></div><span class="badge b-paused" id="a6b">Paused</span><button class="toggle" onclick="toggleAuto('a6b',this)"></button></div></div>
+      </div>
+      <div class="info-note"><i class="ti ti-info-circle"></i> Automated emails use each HR's templates and respect working hours set in Company profile. Only fires once per candidate per rule.</div>
+    </div>
+
+    <!-- TEMPLATES -->
+    <div class="section" id="sec-templates">
+      <div class="ph">
+        <div class="ph-row">
+          <div><h2>Email Templates</h2><p>All templates are editable and auto-saved. Click any card to edit, then save.</p></div>
+          <button class="btn btn-primary" onclick="openNewTplModal()"><i class="ti ti-plus"></i> New template</button>
+        </div>
+      </div>
+
+      <!-- Template cards grid -->
+      <div class="tpl-grid" id="tpl-grid"></div>
+
+      <!-- Save banner (shows when unsaved changes exist) -->
+      <div id="unsaved-banner" style="display:none;align-items:center;gap:10px;padding:10px 16px;background:var(--amber-bg);border:1px solid #fcd34d;border-radius:var(--r8);margin-bottom:12px;font-size:12px;color:var(--amber)">
+        <i class="ti ti-alert-triangle" style="font-size:15px;flex-shrink:0"></i>
+        <span>You have unsaved changes in this template.</span>
+        <button class="btn btn-sm btn-primary" style="margin-left:auto" onclick="saveCurTpl()"><i class="ti ti-device-floppy"></i> Save now</button>
+        <button class="btn btn-sm" onclick="discardChanges()">Discard</button>
+      </div>
+
+      <!-- Editor -->
+      <div class="editor-wrap" id="editor-wrap">
+        <!-- Editor header -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--paper2);border-bottom:1px solid var(--border);flex-wrap:wrap;gap:8px">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0">
+            <div id="ed-badge" style="font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:3px 9px;border-radius:var(--r999);background:var(--accent-light);color:var(--accent);white-space:nowrap">Stage 1</div>
+            <input id="ed-name" style="font-size:13px;font-weight:600;color:var(--ink);border:none;background:transparent;outline:none;font-family:'Aeonik','Inter',sans-serif;min-width:0;width:200px" value="Offer acceptance" oninput="markDirty()"/>
+            <span style="font-size:11px;color:var(--ink4)" id="ed-saved-at"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+            <span id="ed-status" style="font-size:11px;color:var(--green);font-weight:600;display:flex;align-items:center;gap:4px"><i class="ti ti-circle-check" style="font-size:13px"></i> Saved</span>
+            <button class="btn btn-sm" onclick="previewTpl()"><i class="ti ti-eye"></i> Preview</button>
+            <button class="btn btn-sm" onclick="sendTplViaGmail()" style="color:var(--blue);border-color:var(--blue-bg);background:var(--blue-bg)"><i class="ti ti-brand-gmail"></i> Send via Gmail</button>
+            <button class="btn btn-primary btn-sm" onclick="saveCurTpl()"><i class="ti ti-device-floppy"></i> Save</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteTpl()" id="ed-delete-btn"><i class="ti ti-trash"></i></button>
+          </div>
+        </div>
+
+        <!-- Placeholder toolbar -->
+        <div class="toolbar">
+          <span class="toolbar-label">Insert:</span>
+          <button class="tag-btn" onclick="insertTag('{{candidate_name}}')">candidate_name</button>
+          <button class="tag-btn" onclick="insertTag('{{role}}')">role</button>
+          <button class="tag-btn" onclick="insertTag('{{joining_date}}')">joining_date</button>
+          <button class="tag-btn" onclick="insertTag('{{hr_name}}')">hr_name</button>
+          <button class="tag-btn" onclick="insertTag('{{company_name}}')">company_name</button>
+          <button class="tag-btn" onclick="insertTag('{{doc_checklist_link}}')">doc_checklist_link</button>
+          <button class="tag-btn" onclick="insertTag('{{reporting_manager}}')">reporting_manager</button>
+          <button class="tag-btn" onclick="insertTag('{{okta_activation_link}}')">okta_activation_link</button>
+          <button class="tag-btn" onclick="insertTag('{{okta_org_url}}')">okta_org_url</button>
+          <button class="tag-btn" onclick="insertTag('{{temporary_password}}')">temporary_password</button>
+        </div>
+
+        <!-- Subject -->
+        <div style="display:flex;align-items:center;border-bottom:1px solid var(--border)">
+          <span style="font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3);padding:0 14px;white-space:nowrap;flex-shrink:0">Subject</span>
+          <input id="tpl-subject" type="text" placeholder="Email subject line…" style="flex:1;padding:11px 14px 11px 0" oninput="markDirty()"/>
+        </div>
+
+        <!-- Body -->
+        <textarea id="tpl-body" oninput="markDirty()"></textarea>
+      </div>
+
+      <!-- Saved templates list -->
+      <div style="margin-top:16px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">All saved templates</div>
+        <div id="saved-tpl-list" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
+    </div>
+
+    <!-- GMAIL -->
+    <div class="section" id="sec-gmail">
+      <div class="ph">
+        <div class="ph-row">
+          <div><h2>Gmail Inbox</h2><p>Candidate reply threads synced via Gmail MCP</p></div>
+          <button class="btn" onclick="showToast('Refreshing Gmail threads…')"><i class="ti ti-refresh"></i> Refresh</button>
+        </div>
+      </div>
+      <div class="gmail-row"><div class="gunread"></div><div class="gavatar">AR</div><div class="gmeta"><div class="gfrom">Ananya Rao</div><div class="gpreview">Thank you! Really excited to join. Could you share first-day details?</div></div><div class="gtime">Today, 10:32 AM</div><button class="btn btn-sm" onclick="showToast('Opening Gmail draft for Ananya Rao…')"><i class="ti ti-corner-up-left"></i> Reply</button></div>
+      <div class="gmail-row"><div style="width:8px"></div><div class="gavatar">RK</div><div class="gmeta"><div class="gfrom">Rohit Kulkarni</div><div class="gpreview">Submitted all BGV documents. Please confirm receipt and timeline.</div></div><div class="gtime">Yesterday, 3:15 PM</div><button class="btn btn-sm" onclick="showToast('Opening Gmail draft for Rohit Kulkarni…')"><i class="ti ti-corner-up-left"></i> Reply</button></div>
+      <div class="gmail-row"><div style="width:8px"></div><div class="gavatar">MJ</div><div class="gmeta"><div class="gfrom">Mihir Joshi</div><div class="gpreview">I had a question about the salary structure in the offer letter — can we connect?</div></div><div class="gtime">May 10, 11:00 AM</div><button class="btn btn-sm" onclick="showToast('Opening Gmail draft for Mihir Joshi…')"><i class="ti ti-corner-up-left"></i> Reply</button></div>
+      <div class="gmail-row"><div style="width:8px"></div><div class="gavatar">PS</div><div class="gmeta"><div class="gfrom">Priya Sharma</div><div class="gpreview">What should I bring on my first day? Any dress code?</div></div><div class="gtime">May 9, 2:45 PM</div><button class="btn btn-sm" onclick="showToast('Opening Gmail draft for Priya Sharma…')"><i class="ti ti-corner-up-left"></i> Reply</button></div>
+      <div class="info-note"><i class="ti ti-info-circle"></i> Connected to Gmail via MCP. Showing threads tagged <strong style="margin:0 3px;color:var(--ink2)">post-offer</strong> assigned to you.</div>
+    </div>
+
+    <!-- ANALYTICS OVERVIEW -->
+    <div class="section" id="sec-analytics">
+      <div class="ph">
+        <div class="ph-row">
+          <div><h2>Analytics Overview</h2><p>Team-wide engagement snapshot</p></div>
+          <select class="fsel" onchange="showToast('Analytics filtered')"><option>All HRs</option><option>Riya Mehta</option><option>Arjun Nair</option><option>Divya Iyer</option><option>Karan Shah</option></select>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card anim-fade-up"><div class="stat-lbl">Total candidates</div><div class="stat-val">5</div><div class="stat-sub"><span class="stat-up">↑ 2</span> this month</div></div>
+        <div class="stat-card anim-fade-up-1"><div class="stat-lbl">Emails sent (MTD)</div><div class="stat-val">18</div><div class="stat-sub"><span class="stat-up">↑ 4</span> vs last month</div></div>
+        <div class="stat-card anim-fade-up-2"><div class="stat-lbl">Response rate</div><div class="stat-val">83%</div><div class="stat-sub"><span class="stat-up">↑ 13 pts</span> vs avg</div></div>
+        <div class="stat-card anim-fade-up-3"><div class="stat-lbl">Offer drop-offs</div><div class="stat-val">0</div><div class="stat-sub" style="color:var(--green);font-weight:600">✓ Clean cycle</div></div>
+      </div>
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <div class="chart-title">Pipeline stage breakdown</div>
+          <div class="chart-sub">All HRs · May 2025</div>
+          <div class="bar-row"><div class="bar-label">Awaiting</div><div class="bar-bg"><div class="bar-fill" style="width:20%;background:var(--amber)"></div></div><div class="bar-count">1</div></div>
+          <div class="bar-row"><div class="bar-label">Accepted</div><div class="bar-bg"><div class="bar-fill" style="width:40%;background:var(--green)"></div></div><div class="bar-count">2</div></div>
+          <div class="bar-row"><div class="bar-label">BGV</div><div class="bar-bg"><div class="bar-fill" style="width:20%;background:var(--blue)"></div></div><div class="bar-count">1</div></div>
+          <div class="bar-row"><div class="bar-label">Joining sent</div><div class="bar-bg"><div class="bar-fill" style="width:20%;background:var(--purple)"></div></div><div class="bar-count">1</div></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Candidates per recruiter</div>
+          <div class="chart-sub">Active pipeline</div>
+          <div class="bar-row"><div class="bar-label" style="color:#7F77DD">Riya</div><div class="bar-bg"><div class="bar-fill" style="width:40%;background:#7F77DD"></div></div><div class="bar-count">2</div></div>
+          <div class="bar-row"><div class="bar-label" style="color:var(--blue)">Arjun</div><div class="bar-bg"><div class="bar-fill" style="width:20%;background:var(--blue)"></div></div><div class="bar-count">1</div></div>
+          <div class="bar-row"><div class="bar-label" style="color:var(--green)">Divya</div><div class="bar-bg"><div class="bar-fill" style="width:20%;background:var(--green)"></div></div><div class="bar-count">1</div></div>
+          <div class="bar-row"><div class="bar-label" style="color:var(--amber)">Karan</div><div class="bar-bg"><div class="bar-fill" style="width:20%;background:var(--amber)"></div></div><div class="bar-count">1</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS MOM -->
+    <div class="section" id="sec-analytics-mom">
+      <div class="ph">
+        <div class="ph-row">
+          <div><h2>Month-on-Month Engagement</h2><p>Joining trends, email volume, and response rates over time</p></div>
+          <select class="fsel" onchange="renderMoM()"><option>All HRs</option><option>Riya Mehta</option><option>Arjun Nair</option><option>Divya Iyer</option><option>Karan Shah</option></select>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-lbl">Joiners this month</div><div class="stat-val">3</div><div class="stat-sub"><span class="stat-up">↑ 2</span> vs May</div></div>
+        <div class="stat-card"><div class="stat-lbl">Emails sent (Jun)</div><div class="stat-val">11</div><div class="stat-sub"><span class="stat-up">↑ 3</span> vs May</div></div>
+        <div class="stat-card"><div class="stat-lbl">Response rate (Jun)</div><div class="stat-val">87%</div><div class="stat-sub"><span class="stat-up">↑ 7 pts</span></div></div>
+        <div class="stat-card"><div class="stat-lbl">Drop-offs (Jun)</div><div class="stat-val">0</div><div class="stat-sub" style="color:var(--green);font-weight:600">✓ No dropoffs</div></div>
+      </div>
+      <div class="full-chart-card">
+        <div class="chart-title">Candidates joining per month</div>
+        <div class="chart-sub">Jan – Aug 2025 · hover bars for details</div>
+        <div class="mom-bars" id="joining-bars"></div>
+      </div>
+      <div class="analytics-grid">
+        <div class="chart-card">
+          <div class="chart-title">Emails sent per month</div>
+          <div class="chart-sub">Jan – Aug 2025</div>
+          <div class="mom-bars" id="emails-bars"></div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-title">Response rate % per month</div>
+          <div class="chart-sub">Jan – Aug 2025</div>
+          <div class="mom-bars" id="response-bars"></div>
+        </div>
+      </div>
+      <div class="full-chart-card">
+        <div class="chart-title" style="margin-bottom:12px">Month-on-month detailed breakdown</div>
+        <table class="data-table">
+          <thead><tr><th>Month</th><th>Joiners</th><th>Emails sent</th><th>Response rate</th><th>Drop-offs</th><th>Avg days to respond</th></tr></thead>
+          <tbody id="mom-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ANALYTICS RECRUITER -->
+    <div class="section" id="sec-analytics-recruiter">
+      <div class="ph">
+        <div class="ph-row">
+          <div><h2>Analytics by Recruiter</h2><p>Individual HR performance and candidate breakdown</p></div>
+        </div>
+      </div>
+      <div id="rec-analytics"></div>
+    </div>
+
+    <!-- HR DIRECTORY -->
+    <div class="section" id="sec-team">
+      <div class="ph">
+        <div class="ph-row">
+          <div><h2>HR Directory</h2><p>Team members with access to OfferHub</p></div>
+          <button class="btn btn-primary" onclick="openModal('addHRModal')"><i class="ti ti-user-plus"></i> Add HR member</button>
+        </div>
+      </div>
+      <div class="hr-dir-grid" id="hr-dir"></div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ══ MODALS ══ -->
+
+<!-- Schedule -->
+<div class="modal-overlay" id="schedModal">
+  <div class="modal-box" style="width:580px">
+    <div class="modal-header">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:32px;height:32px;border-radius:8px;background:var(--blue-bg);display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:16px"><i class="ti ti-brand-gmail"></i></div>
+        <div class="modal-title">Send via Gmail</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('schedModal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+
+      <!-- MCP Status bar -->
+      <div id="mcp-status-bar" style="display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--r8);border:1px solid var(--border);background:var(--paper2);margin-bottom:14px;font-size:12px">
+        <div id="mcp-dot" style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;animation:pulse 2s infinite"></div>
+        <span id="mcp-label" style="font-weight:500;color:var(--ink)">Google Workspace MCP connected</span>
+        <span style="color:var(--ink3)">via llm.atko.ai · Okta SSO</span>
+        <span id="mcp-from" style="margin-left:auto;font-size:11px;color:var(--ink3)"></span>
+      </div>
+      <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
+
+      <!-- To / From row -->
+      <div class="mrow" style="margin-bottom:12px">
+        <div class="mf" style="margin:0">
+          <label>To — Candidate</label>
+          <select id="sc-cand" onchange="fillComposer()" style="border-radius:var(--r8)">
+            <option value="">— Select candidate —</option>
+            <option value="Ananya Rao|ananya.rao@email.com">Ananya Rao</option>
+            <option value="Rohit Kulkarni|rohit.k@email.com">Rohit Kulkarni</option>
+            <option value="Priya Sharma|priya.sharma@email.com">Priya Sharma</option>
+            <option value="Mihir Joshi|mihir.j@email.com">Mihir Joshi</option>
+            <option value="Sneha Kapoor|sneha.k@email.com">Sneha Kapoor</option>
+          </select>
+        </div>
+        <div class="mf" style="margin:0">
+          <label>From — HR (Gmail account)</label>
+          <select id="sc-hr" onchange="updateFromLabel()" style="border-radius:var(--r8)">
+            <option value="riya|riya.mehta@company.com">Riya Mehta</option>
+            <option value="arjun|arjun.nair@company.com">Arjun Nair</option>
+            <option value="divya|divya.iyer@company.com">Divya Iyer</option>
+            <option value="karan|karan.shah@company.com">Karan Shah</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Template picker -->
+      <div class="mf">
+        <label>Use template</label>
+        <div style="display:flex;gap:6px;flex-wrap:wrap" id="compose-tpl-chips"></div>
+      </div>
+
+      <!-- Subject -->
+      <div class="mf">
+        <label>Subject</label>
+        <input type="text" id="compose-subject" placeholder="Email subject…" style="font-weight:500"/>
+      </div>
+
+      <!-- Body composer -->
+      <div class="mf">
+        <label>Body</label>
+        <textarea id="compose-body" style="min-height:160px;line-height:1.7;resize:vertical" placeholder="Compose your email here, or pick a template above…"></textarea>
+      </div>
+
+      <!-- Schedule toggle -->
+      <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--paper2);border-radius:var(--r8);border:1px solid var(--border);margin-bottom:4px">
+        <i class="ti ti-clock" style="color:var(--ink3);font-size:15px"></i>
+        <span style="font-size:12px;font-weight:500;flex:1">Schedule for later</span>
+        <button class="toggle" id="sched-toggle" onclick="toggleSchedInputs(this)"></button>
+      </div>
+      <div id="sched-inputs-wrap" style="display:none;padding:10px 12px;border:1px solid var(--border);border-top:none;border-radius:0 0 var(--r8) var(--r8);background:#fff;margin-bottom:12px">
+        <div class="mrow" style="margin:0">
+          <div class="mf" style="margin:0"><label>Send date</label><input type="date" id="sc-date"/></div>
+          <div class="mf" style="margin:0"><label>Send time</label><input type="time" id="sc-time" value="09:00"/></div>
+        </div>
+      </div>
+
+      <div class="mhint"><i class="ti ti-info-circle"></i>Sending via Google Workspace MCP at <strong>llm.atko.ai</strong>. Auth is handled by your Okta SSO token (<code>~/.ocm/fetch-mcp-headers.sh</code>). Email will appear in the HR's Sent folder in Gmail.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('schedModal')">Cancel</button>
+      <button class="btn" onclick="saveDraft()"><i class="ti ti-file-text"></i> Save draft</button>
+      <button class="btn btn-primary" id="send-btn" onclick="sendViaGmail()"><i class="ti ti-send"></i> Send via Gmail</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Candidate -->
+<div class="modal-overlay" id="addCandModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Add candidate</div>
+      <button class="modal-close" onclick="closeModal('addCandModal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="mrow">
+        <div class="mf"><label>Full name</label><input id="nc-name" placeholder="e.g. Priya Shah"/></div>
+        <div class="mf"><label>Email</label><input id="nc-email" placeholder="priya@email.com"/></div>
+      </div>
+      <div class="mrow">
+        <div class="mf"><label>Role / designation</label><input id="nc-role" placeholder="e.g. Software Engineer"/></div>
+        <div class="mf"><label>Location</label><input id="nc-loc" placeholder="e.g. Bangalore"/></div>
+      </div>
+      <div class="mrow">
+        <div class="mf"><label>Joining date</label><input type="date" id="nc-date"/></div>
+        <div class="mf"><label>Current stage</label><select id="nc-stage"><option value="pending">Awaiting acceptance</option><option value="accepted">Offer accepted</option><option value="bgcheck">Background check</option><option value="joining">Joining details sent</option></select></div>
+      </div>
+      <div class="mf"><label>Assigned recruiter</label><select id="nc-hr"><option value="riya">Riya Mehta</option><option value="arjun">Arjun Nair</option><option value="divya">Divya Iyer</option><option value="karan">Karan Shah</option></select></div>
+      <div class="mf"><label>Auto-schedule all 5 stage emails?</label><select><option>Yes — use automation rules</option><option>No — I'll schedule manually</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('addCandModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addCandidate()"><i class="ti ti-check"></i> Add candidate</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add HR -->
+<div class="modal-overlay" id="addHRModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Add HR member</div>
+      <button class="modal-close" onclick="closeModal('addHRModal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="mrow">
+        <div class="mf"><label>Full name</label><input id="nh-name" placeholder="e.g. Neha Gupta"/></div>
+        <div class="mf"><label>Work email</label><input placeholder="neha@company.com"/></div>
+      </div>
+      <div class="mrow">
+        <div class="mf"><label>Role / title</label><input id="nh-role" placeholder="e.g. HR Business Partner"/></div>
+        <div class="mf"><label>Region / Department</label><input placeholder="e.g. South India"/></div>
+      </div>
+      <div class="mf"><label>Access level</label><select><option>HR Member — own candidates only</option><option>HR Lead — view all candidates</option><option>Admin — full access + analytics</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('addHRModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addHRMember()"><i class="ti ti-check"></i> Add member</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reschedule -->
+<div class="modal-overlay" id="reschedModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Edit scheduled email</div>
+      <button class="modal-close" onclick="closeModal('reschedModal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div style="padding:10px 12px;background:var(--accent-light);border-radius:var(--r8);font-size:12px;color:var(--accent-dark);margin-bottom:14px;font-weight:500" id="rsched-ctx"></div>
+      <div class="mrow">
+        <div class="mf"><label>New date</label><input type="date" id="rs-date"/></div>
+        <div class="mf"><label>New time</label><input type="time" id="rs-time" value="09:00"/></div>
+      </div>
+      <div class="mf"><label>Reason for change (optional)</label><textarea placeholder="e.g. Candidate requested a delay…"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-danger" onclick="closeModal('reschedModal');showToast('Email cancelled and removed from queue')"><i class="ti ti-trash"></i> Cancel email</button>
+      <button class="btn" onclick="closeModal('reschedModal')">Discard</button>
+      <button class="btn btn-primary" onclick="closeModal('reschedModal');showToast('Schedule updated ✓')"><i class="ti ti-check"></i> Save changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Automation -->
+<div class="modal-overlay" id="autoModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Add automation rule</div>
+      <button class="modal-close" onclick="closeModal('autoModal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="mf"><label>Trigger event</label><select><option>Candidate status → Offer accepted</option><option>Candidate status → BGV cleared</option><option>X days after offer accepted</option><option>X days before joining date</option><option>No email reply after X days</option><option>Documents marked received</option></select></div>
+      <div class="mrow">
+        <div class="mf"><label>Delay after trigger (hours)</label><input type="number" value="1" min="0"/></div>
+        <div class="mf"><label>Working days only</label><select><option>Yes</option><option>No</option></select></div>
+      </div>
+      <div class="mf"><label>Send email template</label><select><option>Stage 1 — Offer acceptance</option><option>Stage 2 — Document collection</option><option>Stage 3 — Background check</option><option>Stage 4 — Joining details</option><option>Stage 5 — Pre-joining check-in</option></select></div>
+      <div class="mf"><label>Apply to</label><select><option>All HR members</option><option>Riya Mehta</option><option>Arjun Nair</option><option>Divya Iyer</option><option>Karan Shah</option></select></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('autoModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="closeModal('autoModal');showToast('Automation rule saved ✓')"><i class="ti ti-check"></i> Save rule</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Template Modal -->
+<div class="modal-overlay" id="newTplModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">New template</div>
+      <button class="modal-close" onclick="closeModal('newTplModal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body">
+      <div class="mf"><label>Template name</label><input id="nt-name" placeholder="e.g. Okta Activation, BGV Follow-up…"/></div>
+      <div class="mf"><label>Stage / Category</label>
+        <select id="nt-stage">
+          <option value="Stage 1">Stage 1 — Offer acceptance</option>
+          <option value="Stage 2">Stage 2 — Document collection</option>
+          <option value="Stage 3">Stage 3 — Background check</option>
+          <option value="Stage 4">Stage 4 — Joining details</option>
+          <option value="Stage 5">Stage 5 — Pre-joining check-in</option>
+          <option value="Okta">Okta — IT onboarding</option>
+          <option value="Custom">Custom</option>
+        </select>
+      </div>
+      <div class="mf"><label>Start from</label>
+        <select id="nt-starter">
+          <option value="blank">Blank template</option>
+          <option value="okta">Okta activation template</option>
+          <option value="offer_confirm">Copy: Offer acceptance</option>
+          <option value="doc_collect">Copy: Document collection</option>
+          <option value="bgcheck">Copy: Background check</option>
+          <option value="joining">Copy: Joining details</option>
+          <option value="checkin">Copy: Pre-joining check-in</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('newTplModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createNewTpl()"><i class="ti ti-plus"></i> Create & edit</button>
+    </div>
+  </div>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-overlay" id="previewModal">
+  <div class="modal-box" style="width:600px">
+    <div class="modal-header">
+      <div class="modal-title">Email preview</div>
+      <button class="modal-close" onclick="closeModal('previewModal')"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" style="padding:0">
+      <div style="padding:12px 20px;background:var(--paper2);border-bottom:1px solid var(--border);font-size:12px;display:grid;grid-template-columns:60px 1fr;gap:4px 0">
+        <span style="color:var(--ink3);font-weight:600">From:</span><span id="prev-from" style="color:var(--ink)"></span>
+        <span style="color:var(--ink3);font-weight:600">To:</span><span style="color:var(--ink)">candidate@email.com</span>
+        <span style="color:var(--ink3);font-weight:600">Subject:</span><span id="prev-subject" style="color:var(--ink);font-weight:600"></span>
+      </div>
+      <div id="prev-body" style="padding:20px;white-space:pre-wrap;font-size:13.5px;line-height:1.7;color:var(--ink);min-height:200px;max-height:400px;overflow-y:auto"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" onclick="closeModal('previewModal')">Close</button>
+      <button class="btn btn-primary" onclick="closeModal('previewModal');openModal('schedModal')"><i class="ti ti-send"></i> Send this email</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ── DATA ── */
+const HRS={
+  riya:{name:'Riya Mehta',role:'Senior HR',color:'#7F77DD',initials:'RM'},
+  arjun:{name:'Arjun Nair',role:'HR Business Partner',color:'#2563a8',initials:'AN'},
+  divya:{name:'Divya Iyer',role:'Talent Acquisition',color:'#3a7d44',initials:'DI'},
+  karan:{name:'Karan Shah',role:'HR Manager',color:'#b45309',initials:'KS'},
+};
+const STAGES={
+  pending:{label:'Awaiting acceptance',cls:'b-pending'},
+  accepted:{label:'Offer accepted',cls:'b-accepted'},
+  bgcheck:{label:'Background check',cls:'b-bgcheck'},
+  joining:{label:'Joining details sent',cls:'b-joining'},
+};
+const MOM=[
+  {m:'Jan',j:1,e:4,r:72,d:0,avg:2.1},
+  {m:'Feb',j:2,e:7,r:75,d:0,avg:1.9},
+  {m:'Mar',j:1,e:5,r:68,d:1,avg:2.8},
+  {m:'Apr',j:3,e:10,r:80,d:0,avg:1.7},
+  {m:'May',j:1,e:8,r:80,d:0,avg:1.5},
+  {m:'Jun',j:3,e:11,r:87,d:0,avg:1.3},
+  {m:'Jul',j:2,e:6,r:83,d:0,avg:1.6},
+  {m:'Aug',j:1,e:3,r:90,d:0,avg:1.2},
+];
+let candidates=[
+  {id:'c1',name:'Ananya Rao',role:'Product Manager',loc:'Bangalore',joiningDate:'2025-06-02',joinMonth:'Jun 2025',hr:'riya',stage:'accepted',sched:2},
+  {id:'c2',name:'Rohit Kulkarni',role:'Senior Engineer',loc:'Mumbai',joiningDate:'2025-06-16',joinMonth:'Jun 2025',hr:'riya',stage:'bgcheck',sched:1},
+  {id:'c3',name:'Priya Sharma',role:'Finance Analyst',loc:'Delhi',joiningDate:'2025-06-09',joinMonth:'Jun 2025',hr:'arjun',stage:'joining',sched:1},
+  {id:'c4',name:'Mihir Joshi',role:'UX Designer',loc:'Pune',joiningDate:'2025-07-05',joinMonth:'Jul 2025',hr:'divya',stage:'pending',sched:0},
+  {id:'c5',name:'Sneha Kapoor',role:'HR Business Partner',loc:'Hyderabad',joiningDate:'2025-07-01',joinMonth:'Jul 2025',hr:'karan',stage:'accepted',sched:3},
+];
+let curHR=null,stageF='all';
+
+/* ── LOGIN ── */
+function doLogin(){
+  const v=document.getElementById('login-hr').value;
+  if(!v){showToast('Please select your name');return;}
+  curHR=v;
+  document.getElementById('loginScreen').style.display='none';
+  document.getElementById('appShell').classList.add('visible');
+  const hr=HRS[v];
+  document.getElementById('hr-dot').style.background=hr.color;
+  document.getElementById('hr-name-pill').textContent=hr.name;
+  document.getElementById('sc-hr').value=v;
+  document.getElementById('nc-hr').value=v;
+  const d=new Date();d.setDate(d.getDate()+1);
+  document.getElementById('sc-date').value=d.toISOString().split('T')[0];
+  populateCandDD();buildHRDir();buildRecAnalytics();renderCands();renderMonthTabs();renderMoM();
+  buildTplGrid();
+  loadTplInEditor('offer_confirm');
+  updateFromLabel();
+}
+function doLogout(){curHR=null;document.getElementById('appShell').classList.remove('visible');document.getElementById('loginScreen').style.display='flex';document.getElementById('login-hr').value='';}
+
+/* ── NAV ── */
+function showSec(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('sec-'+id).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(n=>n.classList.remove('active'));
+  const map={candidates:'nb-candidates','joining-month':'nb-candidates',schedule:'nb-schedule',automations:'nb-schedule',templates:'nb-templates',gmail:'nb-gmail',analytics:'nb-analytics','analytics-mom':'nb-analytics','analytics-recruiter':'nb-analytics',team:'nb-team'};
+  const t=document.getElementById(map[id]);if(t)t.classList.add('active');
+  const noF=['templates','automations','gmail','team','analytics','analytics-mom','analytics-recruiter'];
+  document.getElementById('fBar').style.display=noF.includes(id)?'none':'flex';
+}
+function toggleDD(id,btnId){
+  const dd=document.getElementById(id),btn=document.getElementById(btnId),wasOpen=dd.classList.contains('open');
+  closeAllDD();
+  if(!wasOpen){dd.classList.add('open');btn.classList.add('dd-open');}
+}
+function closeAllDD(){document.querySelectorAll('.dropdown').forEach(d=>d.classList.remove('open'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('dd-open'));}
+document.addEventListener('click',e=>{if(!e.target.closest('.nav-dd-wrap'))closeAllDD();});
+
+/* ── FILTERS ── */
+function populateCandDD(){
+  const s=document.getElementById('f-cand');
+  s.innerHTML='<option value="all">All candidates</option>';
+  candidates.forEach(c=>s.innerHTML+=`<option value="${c.id}">${c.name}</option>`);
+}
+function applyFilters(){stageF='all';document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));document.querySelector('.chip').classList.add('active');renderCands();}
+function setStage(st,el){document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');stageF=st;renderCands();}
+function clearFilters(){['f-rec','f-cand','f-month'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='all';});stageF='all';document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));document.querySelector('.chip').classList.add('active');renderCands();}
+
+/* ── RENDER CANDIDATES ── */
+function renderCands(){
+  const rec=document.getElementById('f-rec')?.value||'all';
+  const cnd=document.getElementById('f-cand')?.value||'all';
+  const mon=document.getElementById('f-month')?.value||'all';
+  const list=candidates.filter(c=>(rec==='all'||c.hr===rec)&&(cnd==='all'||c.id===cnd)&&(mon==='all'||c.joinMonth===mon)&&(stageF==='all'||c.stage===stageF));
+  document.getElementById('ch').textContent=rec!=='all'?HRS[rec].name+"'s Candidates":'All Candidates';
+  document.getElementById('csub').textContent=`${list.length} candidate${list.length!==1?'s':''} shown`;
+  document.getElementById('cand-list').innerHTML=list.length?list.map(buildCard).join(''):`<div class="empty"><i class="ti ti-users-off"></i><h3>No candidates found</h3><p>Try adjusting your filters above</p></div>`;
+}
+
+function buildCard(c){
+  const hr=HRS[c.hr],s=STAGES[c.stage];
+  const init=c.name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+  const jDate=c.joiningDate?new Date(c.joiningDate).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}):'TBD';
+  const schedTag=c.sched>0
+    ?`<span class="sched-badge" style="background:var(--amber-bg);color:var(--amber)"><i class="ti ti-clock" style="font-size:11px"></i> ${c.sched} scheduled</span>`
+    :`<span class="sched-badge" style="background:var(--paper2);color:var(--ink4);border:1px solid var(--border)">0 scheduled</span>`;
+  return`<div class="c-card" id="${c.id}">
+    <div class="c-hdr" onclick="toggleCard(this)">
+      <div class="avatar" style="background:${hr.color}">${init}</div>
+      <div><div class="cname">${c.name}</div><div class="crole">${c.role} · ${c.loc}</div></div>
+      <span class="badge ${s.cls}">${s.label}</span>
+      <div class="cdate">Joins ${jDate}</div>
+      ${schedTag}
+      <span class="chr-tag" style="background:${hr.color}18;color:${hr.color}"><span style="width:6px;height:6px;border-radius:50%;background:${hr.color};display:inline-block;flex-shrink:0"></span>${hr.name.split(' ')[0]}</span>
+      <i class="ti ti-chevron-down" style="font-size:14px;color:var(--ink4)"></i>
+    </div>
+    <div class="c-body">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+        <div style="font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3)">Email schedule — 5 stages</div>
+        <div style="display:flex;align-items:center;gap:10px;font-size:12px;color:var(--ink3)">
+          Recruiter: <strong style="color:${hr.color}">${hr.name}</strong>
+          <button class="btn btn-sm" onclick="showToast('Reassign dialog for ${c.name}')"><i class="ti ti-transfer"></i> Reassign</button>
+        </div>
+      </div>
+      ${buildTimeline(c)}
+    </div>
+  </div>`;
+}
+
+function buildTimeline(c){
+  const stages=[{n:1,l:'Offer acceptance'},{n:2,l:'Document collection'},{n:3,l:'Background check'},{n:4,l:'Joining details'},{n:5,l:'Pre-joining check-in'}];
+  const idx={pending:0,accepted:1,bgcheck:2,joining:3}[c.stage]??0;
+  return'<div class="stage-timeline">'+stages.map((s,i)=>{
+    if(i<idx)return`<div class="stage-row"><div class="stage-icon done"><i class="ti ti-check" style="font-size:12px"></i></div><div><div class="sname">Stage ${s.n} — ${s.l}</div><div class="ssub">Sent</div></div><span class="badge b-sent">Sent</span><div></div><div></div></div>`;
+    if(i===idx)return`<div class="stage-row active-stage"><div class="stage-icon sched">${s.n}</div><div><div class="sname">Stage ${s.n} — ${s.l}</div><div class="ssub">Scheduled</div></div><span class="badge b-scheduled">Scheduled</span><div class="sched-inputs"><input type="date"><input type="time" value="09:00"></div><button class="btn btn-danger btn-sm" onclick="event.stopPropagation();showToast('Cancelled')"><i class="ti ti-x"></i></button></div>`;
+    return`<div class="stage-row"><div class="stage-icon">${s.n}</div><div><div class="sname">Stage ${s.n} — ${s.l}</div><div class="ssub">Not scheduled</div></div><span class="badge b-draft">Pending</span><div class="sched-inputs"><input type="date"><input type="time" value="09:00"></div><button class="btn btn-sm" onclick="event.stopPropagation();quickSched(this,'${c.id}',${s.n})"><i class="ti ti-calendar-plus"></i></button></div>`;
+  }).join('')+'</div>';
+}
+function quickSched(btn,cid,stage){
+  const row=btn.closest('.stage-row'),d=row.querySelector('input[type=date]');
+  if(!d.value){showToast('Pick a date first');d.focus();return;}
+  row.classList.add('active-stage');
+  row.querySelector('.stage-icon').textContent=stage;row.querySelector('.stage-icon').className='stage-icon sched';
+  row.querySelector('.badge').className='badge b-scheduled';row.querySelector('.badge').textContent='Scheduled';
+  row.querySelector('.ssub').textContent='Scheduled '+d.value;
+  btn.className='btn btn-danger btn-sm';btn.innerHTML='<i class="ti ti-x"></i>';
+  btn.onclick=e=>{e.stopPropagation();showToast('Cancelled');};
+  showToast('Stage '+stage+' scheduled for '+d.value);
+}
+
+/* ── MONTH TABS ── */
+function renderMonthTabs(){
+  const months=[...new Set(candidates.map(c=>c.joinMonth))].sort();
+  const el=document.getElementById('month-tabs');
+  el.innerHTML=`<button class="month-tab active" onclick="selMonth('all',this)">All months<span class="mc">${candidates.length}</span></button>`;
+  months.forEach(m=>{const cnt=candidates.filter(c=>c.joinMonth===m).length;el.innerHTML+=`<button class="month-tab" onclick="selMonth('${m}',this)">${m}<span class="mc">${cnt}</span></button>`;});
+  renderMonthList('all');
+}
+function selMonth(m,el){document.querySelectorAll('.month-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderMonthList(m);}
+function renderMonthList(m){
+  const rec=document.getElementById('f-rec')?.value||'all';
+  const list=candidates.filter(c=>(m==='all'||c.joinMonth===m)&&(rec==='all'||c.hr===rec));
+  document.getElementById('month-list').innerHTML=list.length?list.map(buildCard).join(''):`<div class="empty"><i class="ti ti-calendar-off"></i><h3>No candidates</h3><p>No candidates joining in ${m==='all'?'selected period':m}</p></div>`;
+}
+
+/* ── MOM ANALYTICS ── */
+function renderMoM(){
+  const maxJ=Math.max(...MOM.map(m=>m.j)),maxE=Math.max(...MOM.map(m=>m.e));
+  document.getElementById('joining-bars').innerHTML=MOM.map(m=>`<div class="mom-col"><div class="mom-val">${m.j}</div><div class="mom-bar" style="height:${(m.j/maxJ)*90}px;background:#7F77DD" data-tip="${m.j} joiners · ${m.m}"></div><div class="mom-lbl">${m.m}</div></div>`).join('');
+  document.getElementById('emails-bars').innerHTML=MOM.map(m=>`<div class="mom-col"><div class="mom-val">${m.e}</div><div class="mom-bar" style="height:${(m.e/maxE)*90}px;background:var(--blue)" data-tip="${m.e} emails · ${m.m}"></div><div class="mom-lbl">${m.m}</div></div>`).join('');
+  document.getElementById('response-bars').innerHTML=MOM.map(m=>`<div class="mom-col"><div class="mom-val">${m.r}%</div><div class="mom-bar" style="height:${(m.r/100)*90}px;background:var(--green)" data-tip="${m.r}% response · ${m.m}"></div><div class="mom-lbl">${m.m}</div></div>`).join('');
+  document.getElementById('mom-tbody').innerHTML=MOM.map((m,i)=>{
+    const p=i>0?MOM[i-1]:null;
+    const a=(v,pv)=>pv===undefined?'—':v>pv?`<span class="up">↑${Math.abs(v-pv)}</span>`:v<pv?`<span class="dn">↓${Math.abs(v-pv)}</span>`:'—';
+    return`<tr><td><strong>${m.m} 2025</strong></td><td style="text-align:center">${m.j} ${a(m.j,p?.j)}</td><td style="text-align:center">${m.e} ${a(m.e,p?.e)}</td><td style="text-align:center">${m.r}% ${a(m.r,p?.r)}</td><td style="text-align:center;color:${m.d>0?'var(--red)':'var(--green)'}">${m.d}</td><td style="text-align:center">${m.avg}d</td></tr>`;
+  }).join('');
+}
+
+/* ── RECRUITER ANALYTICS ── */
+function buildRecAnalytics(){
+  const el=document.getElementById('rec-analytics');
+  el.innerHTML=Object.entries(HRS).map(([key,hr])=>{
+    const cands=candidates.filter(c=>c.hr===key),cnt=cands.length;
+    const sent=cnt*3+Math.floor(Math.random()*4),rate=72+Math.floor(Math.random()*20);
+    const months=['Jun 2025','Jul 2025','Aug 2025'];
+    return`<div class="full-chart-card" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap">
+        <div style="width:46px;height:46px;border-radius:50%;background:${hr.color};display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;flex-shrink:0">${hr.initials}</div>
+        <div><div style="font-size:15px;font-weight:600;color:var(--ink)">${hr.name}</div><div style="font-size:12px;color:var(--ink3)">${hr.role}</div></div>
+        <div style="margin-left:auto;display:flex;gap:20px;flex-wrap:wrap">
+          ${[['Candidates',cnt],['Emails sent',sent],['Response rate',rate+'%'],['Drop-offs','0']].map(([l,v])=>`<div style="text-align:center"><div style="font-family:'Season Mix','Georgia',serif;font-size:22px;font-weight:300;color:var(--ink)">${v}</div><div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink3)">${l}</div></div>`).join('')}
+        </div>
+      </div>
+      ${cnt===0?`<div class="empty" style="padding:1rem"><i class="ti ti-users-off"></i><p>No active candidates</p></div>`:`
+      <div style="font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink3);margin-bottom:8px">Joining month breakdown</div>
+      ${months.map(m=>{const mc=cands.filter(c=>c.joinMonth===m).length;return`<div class="bar-row"><div class="bar-label" style="text-align:right;color:var(--ink2)">${m}</div><div class="bar-bg"><div class="bar-fill" style="width:${cnt?mc/cnt*100:0}%;background:${hr.color}"></div></div><div class="bar-count">${mc}</div></div>`;}).join('')}`}
+      <button class="btn btn-sm" style="margin-top:10px" onclick="document.getElementById('f-rec').value='${key}';applyFilters();showSec('candidates')"><i class="ti ti-filter"></i> View ${hr.name.split(' ')[0]}'s candidates</button>
+    </div>`;
+  }).join('');
+}
+
+/* ── HR DIRECTORY ── */
+function buildHRDir(){
+  document.getElementById('hr-dir').innerHTML=Object.entries(HRS).map(([key,hr])=>{
+    const cnt=candidates.filter(c=>c.hr===key).length;
+    return`<div class="hr-dir-card">
+      <div class="hrd-top"><div class="hrd-av" style="background:${hr.color}">${hr.initials}</div><div><div class="hrd-name">${hr.name}</div><div class="hrd-role">${hr.role}</div></div></div>
+      <div class="hrd-stats">
+        <div class="hrd-stat"><div class="hrd-stat-val">${cnt}</div><div class="hrd-stat-lbl">Candidates</div></div>
+        <div class="hrd-stat"><div class="hrd-stat-val">${cnt*3}</div><div class="hrd-stat-lbl">Emails</div></div>
+        <div class="hrd-stat"><div class="hrd-stat-val">${cnt?'84%':'—'}</div><div class="hrd-stat-lbl">Response</div></div>
+      </div>
+      <button class="btn btn-sm" style="width:100%;justify-content:center" onclick="document.getElementById('f-rec').value='${key}';applyFilters();showSec('candidates')"><i class="ti ti-filter"></i> View candidates</button>
+    </div>`;
+  }).join('');
+}
+
+/* ── ADD CANDIDATE ── */
+function addCandidate(){
+  const name=document.getElementById('nc-name').value.trim(),role=document.getElementById('nc-role').value.trim();
+  if(!name||!role){showToast('Name and role are required');return;}
+  const date=document.getElementById('nc-date').value;
+  const jm=date?new Date(date).toLocaleDateString('en-IN',{month:'short',year:'numeric'}):'TBD';
+  candidates.push({id:'c'+Date.now(),name,role,loc:document.getElementById('nc-loc').value||'—',joiningDate:date,joinMonth:jm,hr:document.getElementById('nc-hr').value,stage:document.getElementById('nc-stage').value,sched:0});
+  closeModal('addCandModal');populateCandDD();buildHRDir();buildRecAnalytics();renderCands();renderMonthTabs();showToast(name+' added ✓');
+  ['nc-name','nc-email','nc-role','nc-loc','nc-date'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+}
+
+/* ── ADD HR ── */
+function addHRMember(){
+  const name=document.getElementById('nh-name').value.trim(),role=document.getElementById('nh-role').value.trim();
+  if(!name){showToast('Name is required');return;}
+  const key=name.toLowerCase().replace(/\s+/g,'_');
+  const colors=['#6366F1','#EC4899','#14B8A6','#F97316'];
+  HRS[key]={name,role:role||'HR',color:colors[Object.keys(HRS).length%colors.length],initials:name.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase()};
+  closeModal('addHRModal');buildHRDir();buildRecAnalytics();showToast(name+' added ✓');
+  document.getElementById('nh-name').value='';document.getElementById('nh-role').value='';
+}
+
+/* ── HELPERS ── */
+function toggleCard(hdr){
+  const body=hdr.nextElementSibling,icon=hdr.querySelector('.ti-chevron-down,.ti-chevron-up');
+  body.classList.toggle('open');
+  if(icon){icon.className=body.classList.contains('open')?'ti ti-chevron-up':'ti ti-chevron-down';icon.style.cssText='font-size:14px;color:var(--ink4)';}
+}
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function openReschedule(name,stage){document.getElementById('rsched-ctx').textContent=name+' · '+stage;openModal('reschedModal');}
+function doSchedule(){const c=document.getElementById('sc-cand').value,d=document.getElementById('sc-date').value,t=document.getElementById('sc-time').value;closeModal('schedModal');showToast('Scheduled to '+c+(d?' on '+d:''));}
+/* ── TEMPLATE STORE ── */
+const OKTA_TPL = {
+  id:'okta', name:'Okta IT Activation', stage:'Okta', builtIn:true,
+  subject:'Action required: Activate your Okta account — {{candidate_name}}',
+  body:`Hi {{candidate_name}},
+
+Welcome to {{company_name}}! As part of your IT onboarding, your Okta account has been provisioned and is ready to activate.
+
+─────────────────────────────
+  Your Okta Organisation URL:  {{okta_org_url}}
+  Activation link:             {{okta_activation_link}}
+  Temporary password:          {{temporary_password}}
+─────────────────────────────
+
+Please follow these steps:
+1. Click the activation link above (valid for 7 days).
+2. Sign in using your work email and the temporary password.
+3. Set a new password following our policy (min 12 chars, 1 uppercase, 1 number, 1 symbol).
+4. Enrol in MFA — we recommend the Okta Verify app on your phone.
+5. Once logged in, you'll see your assigned apps in the Okta dashboard.
+
+⚠️  Do not share your activation link or temporary password with anyone.
+
+If you experience any issues, contact our IT helpdesk at it-support@{{company_name}}.com or raise a ticket via ServiceNow.
+
+Your Okta account gives you access to:
+• Google Workspace (Gmail, Drive, Calendar, Meet)
+• Slack  •  Zoom  •  Greenhouse ATS  •  OfferHub  •  And more
+
+See you on {{joining_date}}!
+
+Warm regards,
+{{hr_name}}
+{{company_name}} | IT Onboarding Team`
+};
+
+let templateStore = {
+  offer_confirm:{id:'offer_confirm',name:'Offer acceptance',stage:'Stage 1',builtIn:true,
+    subject:"🎉 Congratulations, {{candidate_name}} — Welcome to {{company_name}}!",
+    body:`Dear {{candidate_name}},
+
+We are thrilled to have you join us as {{role}}! This email confirms your offer acceptance.
+
+Here's what happens next:
+1. Document collection will begin within 2 working days.
+2. A background verification will be initiated per our internal policy.
+3. Joining details will be shared closer to {{joining_date}}.
+
+Feel free to reach out to {{hr_name}} for any queries.
+
+Warm regards,
+{{hr_name}}
+{{company_name}} | People Team`},
+  doc_collect:{id:'doc_collect',name:'Document collection',stage:'Stage 2',builtIn:true,
+    subject:"Action needed: Documents for your onboarding — {{candidate_name}}",
+    body:`Hi {{candidate_name}},
+
+Please submit your onboarding documents via {{doc_checklist_link}} before {{joining_date}}.
+
+Required documents:
+• Signed offer letter
+• Last 3 months' payslips
+• Educational certificates
+• Photo ID (Aadhar / Passport)
+• PAN card
+• 2 passport-size photographs
+
+Please submit at least 5 working days before your joining date.
+
+Regards,
+{{hr_name}}
+{{company_name}} | People Team`},
+  bgcheck:{id:'bgcheck',name:'Background check',stage:'Stage 3',builtIn:true,
+    subject:"Background verification initiated — {{candidate_name}}",
+    body:`Dear {{candidate_name}},
+
+Your background verification has been initiated. Expect an email from our BGV partner shortly. Please respond promptly to avoid delays to your joining date of {{joining_date}}.
+
+Regards,
+{{hr_name}}
+{{company_name}} | People Team`},
+  joining:{id:'joining',name:'Joining details',stage:'Stage 4',builtIn:true,
+    subject:"Your joining details — {{joining_date}} | {{company_name}}",
+    body:`Dear {{candidate_name}},
+
+We're excited to welcome you as {{role}} on {{joining_date}}!
+
+📍 Location: [Office address]
+🕘 Reporting time: 9:30 AM
+👤 Reporting to: {{reporting_manager}}
+
+Please bring original ID proof and 2 passport photos on Day 1.
+
+See you soon!
+{{hr_name}} | {{company_name}}`},
+  checkin:{id:'checkin',name:'Pre-joining check-in',stage:'Stage 5',builtIn:true,
+    subject:"Checking in before your big day 👋 — {{candidate_name}}",
+    body:`Hi {{candidate_name}},
+
+Just a quick check-in before {{joining_date}}! If you have any last-minute questions, don't hesitate to reach out to {{hr_name}}.
+
+We're really looking forward to welcoming you!
+
+Warm regards,
+{{hr_name}}
+{{company_name}} | People Team`},
+  okta:{...OKTA_TPL},
+};
+
+let curTplId = 'offer_confirm';
+let isDirty = false;
+const STAGE_COLORS = {
+  'Stage 1':'#0131FF','Stage 2':'#0026cc','Stage 3':'#9921FE',
+  'Stage 4':'#1a7a45','Stage 5':'#FF6217','Okta':'#00033E','Custom':'#0131FF'
+};
+
+/* ── BUILD TEMPLATE GRID ── */
+function buildTplGrid(){
+  const grid = document.getElementById('tpl-grid');
+  if(!grid) return;
+  const tpls = Object.values(templateStore);
+  grid.style.gridTemplateColumns = `repeat(${Math.min(tpls.length, 6)}, 1fr)`;
+  grid.innerHTML = tpls.map(t => {
+    const col = STAGE_COLORS[t.stage] || '#6366F1';
+    const isSel = t.id === curTplId;
+    return `<div class="tpl-card${isSel?' sel':''}" onclick="loadTplInEditor('${t.id}')" id="tplcard-${t.id}">
+      <div class="tpl-num" style="color:${col}">${t.stage}</div>
+      <div class="tpl-name">${t.name}</div>
+      <div class="tpl-desc" style="font-size:10px;color:var(--ink3);margin-top:2px">${t.builtIn?'Built-in':'Custom'}</div>
+    </div>`;
+  }).join('');
+
+  buildSavedTplList();
+  buildComposeTplChips();
+}
+
+function buildSavedTplList(){
+  const el = document.getElementById('saved-tpl-list');
+  if(!el) return;
+  el.innerHTML = Object.values(templateStore).map(t => {
+    const col = STAGE_COLORS[t.stage] || '#6366F1';
+    return `<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;background:#fff;border:1px solid var(--border);border-radius:var(--r8);cursor:pointer;transition:all .15s" onmouseenter="this.style.borderColor='var(--border2)'" onmouseleave="this.style.borderColor='var(--border)'" onclick="loadTplInEditor('${t.id}')">
+      <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:var(--r999);background:${col}18;color:${col}">${t.stage}</span>
+      <div style="flex:1;min-width:0">
+        <div style="font-size:13px;font-weight:600;color:var(--ink)">${t.name}</div>
+        <div style="font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:400px">${t.subject}</div>
+      </div>
+      <span style="font-size:10px;color:var(--ink4)">${t.builtIn?'Built-in':'Custom'}</span>
+      <button class="btn btn-sm" onclick="event.stopPropagation();loadTplInEditor('${t.id}')"><i class="ti ti-edit"></i> Edit</button>
+      <button class="btn btn-sm" onclick="event.stopPropagation();sendTplDirectly('${t.id}')"><i class="ti ti-brand-gmail"></i> Send</button>
+      ${!t.builtIn?`<button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deleteTplById('${t.id}')"><i class="ti ti-trash"></i></button>`:''}
+    </div>`;
+  }).join('');
+}
+
+function buildComposeTplChips(){
+  const el = document.getElementById('compose-tpl-chips');
+  if(!el) return;
+  el.innerHTML = Object.values(templateStore).map(t => {
+    const col = STAGE_COLORS[t.stage] || '#6366F1';
+    return `<button style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--r999);font-size:11px;font-weight:600;border:1px solid ${col}30;background:${col}10;color:${col};cursor:pointer;font-family:'Aeonik','Inter',sans-serif;transition:all .15s" onmouseenter="this.style.background='${col}20'" onmouseleave="this.style.background='${col}10'" onclick="loadComposeTpl('${t.id}')">${t.name}</button>`;
+  }).join('');
+}
+
+/* ── EDITOR LOAD / SAVE / DIRTY ── */
+function loadTplInEditor(id){
+  if(isDirty && !confirm('You have unsaved changes. Discard and switch template?')) return;
+  curTplId = id;
+  const t = templateStore[id];
+  document.getElementById('ed-name').value = t.name;
+  document.getElementById('ed-badge').textContent = t.stage;
+  document.getElementById('ed-badge').style.color = STAGE_COLORS[t.stage] || '#6366F1';
+  document.getElementById('ed-badge').style.background = (STAGE_COLORS[t.stage]||'#6366F1')+'18';
+  document.getElementById('tpl-subject').value = t.subject;
+  document.getElementById('tpl-body').value = t.body;
+  document.getElementById('ed-delete-btn').style.display = t.builtIn ? 'none' : '';
+  setClean();
+  document.querySelectorAll('.tpl-card').forEach(c => c.classList.remove('sel'));
+  const card = document.getElementById('tplcard-'+id);
+  if(card) card.classList.add('sel');
+}
+
+function markDirty(){
+  if(isDirty) return;
+  isDirty = true;
+  document.getElementById('unsaved-banner').style.display = 'flex';
+  document.getElementById('ed-status').innerHTML = '<i class="ti ti-pencil" style="font-size:13px"></i> Unsaved changes';
+  document.getElementById('ed-status').style.color = 'var(--amber)';
+}
+
+function setClean(){
+  isDirty = false;
+  document.getElementById('unsaved-banner').style.display = 'none';
+  const now = new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  document.getElementById('ed-status').innerHTML = '<i class="ti ti-circle-check" style="font-size:13px"></i> Saved';
+  document.getElementById('ed-status').style.color = 'var(--green)';
+  document.getElementById('ed-saved-at').textContent = 'Last saved '+now;
+}
+
+function saveCurTpl(){
+  const t = templateStore[curTplId];
+  if(!t) return;
+  t.name = document.getElementById('ed-name').value.trim() || t.name;
+  t.subject = document.getElementById('tpl-subject').value;
+  t.body = document.getElementById('tpl-body').value;
+  setClean();
+  buildTplGrid();
+  loadTplInEditor(curTplId);
+  showToast('Template "'+t.name+'" saved ✓');
+}
+
+function discardChanges(){
+  isDirty = false;
+  loadTplInEditor(curTplId);
+}
+
+function deleteTpl(){
+  deleteTplById(curTplId);
+}
+
+function deleteTplById(id){
+  const t = templateStore[id];
+  if(!t || t.builtIn){ showToast('Built-in templates cannot be deleted'); return; }
+  if(!confirm('Delete template "'+t.name+'"? This cannot be undone.')) return;
+  delete templateStore[id];
+  curTplId = Object.keys(templateStore)[0];
+  isDirty = false;
+  buildTplGrid();
+  loadTplInEditor(curTplId);
+  showToast('Template deleted');
+}
+
+/* ── NEW TEMPLATE ── */
+function openNewTplModal(){ openModal('newTplModal'); }
+
+function createNewTpl(){
+  const name = document.getElementById('nt-name').value.trim();
+  const stage = document.getElementById('nt-stage').value;
+  const starter = document.getElementById('nt-starter').value;
+  if(!name){ showToast('Please enter a template name'); return; }
+  const id = 'custom_'+Date.now();
+  const base = starter === 'blank' ? {subject:'',body:''} : starter === 'okta' ? OKTA_TPL : (templateStore[starter]||{subject:'',body:''});
+  templateStore[id] = {id, name, stage, builtIn:false, subject:base.subject||'', body:base.body||''};
+  closeModal('newTplModal');
+  document.getElementById('nt-name').value='';
+  isDirty = false;
+  buildTplGrid();
+  loadTplInEditor(id);
+  showSec('templates');
+  showToast('Template "'+name+'" created — start editing below');
+}
+
+/* ── PREVIEW ── */
+function previewTpl(){
+  const hr = HRS[curHR]||{name:'HR Name'};
+  const subj = document.getElementById('tpl-subject').value.replace(/\{\{hr_name\}\}/g,hr.name).replace(/\{\{company_name\}\}/g,'Okta / Your Company').replace(/\{\{candidate_name\}\}/g,'[Candidate Name]').replace(/\{\{role\}\}/g,'[Role]').replace(/\{\{joining_date\}\}/g,'[Joining Date]');
+  const body = document.getElementById('tpl-body').value.replace(/\{\{hr_name\}\}/g,hr.name).replace(/\{\{company_name\}\}/g,'Okta / Your Company').replace(/\{\{candidate_name\}\}/g,'[Candidate Name]').replace(/\{\{role\}\}/g,'[Role]').replace(/\{\{joining_date\}\}/g,'[Joining Date]').replace(/\{\{okta_activation_link\}\}/g,'https://company.okta.com/activate/xxxx').replace(/\{\{okta_org_url\}\}/g,'https://company.okta.com').replace(/\{\{temporary_password\}\}/g,'Temp@1234!');
+  document.getElementById('prev-from').textContent = hr.name+' <'+hr.name.toLowerCase().replace(' ','.')+'@company.com>';
+  document.getElementById('prev-subject').textContent = subj;
+  document.getElementById('prev-body').textContent = body;
+  openModal('previewModal');
+}
+
+/* ── SEND VIA GMAIL (MCP) ── */
+function sendTplViaGmail(){
+  // Load current editor content into composer then open
+  document.getElementById('compose-subject').value = document.getElementById('tpl-subject').value;
+  document.getElementById('compose-body').value = document.getElementById('tpl-body').value;
+  openModal('schedModal');
+}
+
+function sendTplDirectly(id){
+  const t = templateStore[id];
+  document.getElementById('compose-subject').value = t.subject;
+  document.getElementById('compose-body').value = t.body;
+  openModal('schedModal');
+}
+
+function loadComposeTpl(id){
+  const t = templateStore[id];
+  document.getElementById('compose-subject').value = t.subject;
+  document.getElementById('compose-body').value = t.body;
+  showToast('Template "'+t.name+'" loaded into composer');
+}
+
+function fillComposer(){
+  const val = document.getElementById('sc-cand').value;
+  if(!val) return;
+  const name = val.split('|')[0];
+  const hr = HRS[curHR]||{name:'HR Name'};
+  ['compose-subject','compose-body'].forEach(id=>{
+    const el = document.getElementById(id);
+    el.value = el.value
+      .replace(/\{\{candidate_name\}\}/g, name)
+      .replace(/\{\{hr_name\}\}/g, hr.name)
+      .replace(/\{\{company_name\}\}/g, 'Your Company')
+      .replace(/\{\{joining_date\}\}/g, '[Joining Date]')
+      .replace(/\{\{role\}\}/g, '[Role]');
+  });
+}
+
+function updateFromLabel(){
+  const val = document.getElementById('sc-hr').value;
+  const email = val.split('|')[1]||'';
+  document.getElementById('mcp-from').textContent = 'Sending as: '+email;
+}
+
+function toggleSchedInputs(btn){
+  btn.classList.toggle('on');
+  const wrap = document.getElementById('sched-inputs-wrap');
+  const sendBtn = document.getElementById('send-btn');
+  if(btn.classList.contains('on')){
+    wrap.style.display='block';
+    sendBtn.innerHTML='<i class="ti ti-calendar-check"></i> Schedule via Gmail';
+  } else {
+    wrap.style.display='none';
+    sendBtn.innerHTML='<i class="ti ti-send"></i> Send via Gmail';
+  }
+}
+
+function saveDraft(){
+  const cand = document.getElementById('sc-cand').value;
+  const subj = document.getElementById('compose-subject').value;
+  if(!subj){ showToast('Add a subject before saving draft'); return; }
+  closeModal('schedModal');
+  showToast('Draft saved'+(cand?' for '+cand.split('|')[0]:''));
+}
+
+async function sendViaGmail(){
+  const candVal = document.getElementById('sc-cand').value;
+  const hrVal   = document.getElementById('sc-hr').value;
+  const subject = document.getElementById('compose-subject').value.trim();
+  const body    = document.getElementById('compose-body').value.trim();
+  const isScheduled = document.getElementById('sched-toggle').classList.contains('on');
+  const schedDate   = document.getElementById('sc-date')?.value;
+  const schedTime   = document.getElementById('sc-time')?.value;
+
+  if(!candVal){ showToast('Please select a candidate'); return; }
+  if(!subject){ showToast('Subject line is required'); return; }
+  if(!body)   { showToast('Email body cannot be empty'); return; }
+
+  const toEmail  = candVal.split('|')[1]||'candidate@email.com';
+  const fromName = hrVal.split('|')[0]||'HR';
+  const sendBtn  = document.getElementById('send-btn');
+
+  // Show sending state
+  sendBtn.disabled = true;
+  sendBtn.innerHTML = '<i class="ti ti-loader" style="animation:spin .8s linear infinite"></i> '+(isScheduled?'Scheduling…':'Sending…');
+
+  // Simulate MCP call to Google Workspace (llm.atko.ai/google/mcp)
+  // In production this would be:
+  // const res = await fetch('https://llm.atko.ai/google/mcp', {
+  //   method: 'POST',
+  //   headers: { 'Content-Type':'application/json', ...oktaHeaders },
+  //   body: JSON.stringify({
+  //     tool: isScheduled ? 'gmail_schedule_send' : 'gmail_send',
+  //     to: toEmail, subject, body,
+  //     ...(isScheduled && { scheduledTime: schedDate+'T'+schedTime+':00+05:30' })
+  //   })
+  // });
+
+  await new Promise(r => setTimeout(r, 1600)); // Simulated MCP latency
+
+  sendBtn.disabled = false;
+  sendBtn.innerHTML = '<i class="ti ti-send"></i> Send via Gmail';
+  closeModal('schedModal');
+
+  if(isScheduled && schedDate){
+    showToast('📅 Scheduled to '+toEmail+' on '+schedDate+' at '+(schedTime||'09:00')+' via Gmail');
+  } else {
+    showToast('✉️ Sent to '+toEmail+' via '+fromName+"'s Gmail");
+  }
+}
+
+function insertTag(tag){const ta=document.getElementById('tpl-body'),s=ta.selectionStart;ta.value=ta.value.slice(0,s)+tag+ta.value.slice(s);ta.selectionStart=ta.selectionEnd=s+tag.length;ta.focus();}
+function toggleAuto(id,btn){const badge=document.getElementById(id);btn.classList.toggle('on');if(btn.classList.contains('on')){badge.className='badge b-active';badge.textContent='Active';showToast('Automation enabled');}else{badge.className='badge b-paused';badge.textContent='Paused';showToast('Automation paused');}}
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2600);}
+document.querySelectorAll('.modal-overlay').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m)m.classList.remove('open');});});
+</script>
+</body>
+</html>
